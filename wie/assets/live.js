@@ -263,9 +263,22 @@
   function renderCharts() {
     const chart=current.chart, children=[];
     children.push(note('차트 상태: '+label(chart.status)+(chart.observed_at?' · 관측 '+time(chart.observed_at):'')));
-    if(chart.asset_statuses?.length)children.push(facts(chart.asset_statuses.map(asset=>[
-      asset.symbol, asset.observed_at ? label(asset.status)+' · 자료 확인 '+time(asset.observed_at) : label(asset.status)
-    ])));
+    const unlinkedStatuses = [];
+    for (const asset of chart.asset_statuses || []) {
+      const source = asset.source;
+      if (!source) {
+        const status = label(asset.status);
+        unlinkedStatuses.push([asset.symbol, asset.observed_at ? status + ' · 자료 확인 ' + time(asset.observed_at) : status]);
+        continue;
+      }
+      const status = detail('chart-source-' + asset.symbol, asset.symbol + ' · ' + label(asset.status));
+      const clocks = [['WIE 자료 확인', time(source.observed_at)]];
+      if (source.data_as_of) clocks.push(['마지막 닫힌 봉', time(source.data_as_of)]);
+      status.append(facts(clocks), sourceLink(source, '자료 제공자 출처 열기'),
+        el('code', '원본 캡처 SHA-256 ' + source.sha256, 'digest'));
+      children.push(status);
+    }
+    if (unlinkedStatuses.length) children.push(facts(unlinkedStatuses));
     for(const h of chart.hypotheses||[]){
       const d=detail('hypothesis-'+h.id,h.symbol+' · '+conditionText(h.target)+' 가설');
       const t=h.timing;
