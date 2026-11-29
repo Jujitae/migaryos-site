@@ -234,7 +234,10 @@
     const nodes=predictions.length?[...predictions].reverse().map(raw=>{
       const p=cards.get(raw.id)||raw, n=detail('prediction-'+p.id,p.title+' · '+p.id+' · '+label(raw.outcome));
       if(p.statement)n.append(el('p',p.statement));
-      n.append(facts([['등록 확률',percent(p.probability)],['등록 시각',time(p.issued_at)],['결과 기한',time(p.expires_at)],['결과',label(raw.outcome)],['결과 기록 시각',time(raw.resolved_at)],['WIE 자료 확인',time(p.source?.observed_at)],['자료 관측일',p.source?.data_date||'미확인'],['자료 발표일',p.source?.publication_date||'미확인']]),el('h3','이 예측을 살피는 이유'),el('p',p.rationale),el('h3','판단 방법'),el('p',p.method),sourceLink(p.source,'예측 등록 출처 열기'));
+      n.append(facts([['등록 확률',percent(p.probability)],['등록 시각',time(p.issued_at)],['결과 기한',time(p.expires_at)],['결과',label(raw.outcome)],['결과 기록 시각',time(raw.resolved_at)],['WIE 자료 확인',time(p.source?.observed_at)],['자료 관측일',p.source?.data_date||'미확인'],['자료 발표일',p.source?.publication_date||'미확인']]),el('h3','이 예측을 살피는 이유'),el('p',p.rationale),el('h3','판단 방법'),el('p',p.method));
+      n.append(p.source?.url || !raw.source_directory_url
+        ? sourceLink(p.source,'예측 등록 출처 열기')
+        : sourceLink({url:raw.source_directory_url},'공식 기관 자료 찾기'));
       if(p.probability_mode==='CANONICAL_ADVISORY')n.append(facts([['학습 전 비교 확률',percent(p.raw_probability)],['해당 종류의 학습 결과',num(p.family_training_count)+'건'],['판정 자료 대기 마감',time(p.resolution_deadline)]]),note('등록 확률은 정식 원장에 봉인된 값입니다. 아래 차트의 모의 확률과 구분합니다.'),sourceInfo(p.source));
       if(p.source?.sha256)n.append(el('code','예측 등록 자료 SHA-256 '+p.source.sha256,'digest'));
       const outcomeRefs = outcomeSources(p,raw);
