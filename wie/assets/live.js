@@ -265,6 +265,19 @@
       const body=document.createElementNS(ns,'rect');body.setAttribute('x',x(i)-candleWidth/2);body.setAttribute('y',Math.min(y(c.open??c.close),y(c.close)));body.setAttribute('width',candleWidth);body.setAttribute('height',Math.max(1,Math.abs(y(c.open??c.close)-y(c.close))));body.setAttribute('fill',color);svg.append(body);});
     for(const [i,anchor] of [[0,'start'],[history.length-1,'end']]){const text=document.createElementNS(ns,'text');text.textContent=history[i].time.slice(0,10);text.setAttribute('x',x(i));text.setAttribute('y','245');text.setAttribute('text-anchor',anchor);text.setAttribute('fill','#b0becb');text.setAttribute('font-size','12');svg.append(text);}return svg;
   }
+  function appendChartSource(card, row, assetStatuses) {
+    const source = row.source;
+    if (!source) return;
+    card.append(sourceInfo(source), sourceLink(source));
+    if (!source.url || !source.observed_at || !/^[a-f0-9]{64}$/.test(source.sha256)) return;
+    const captures = (assetStatuses || []).filter(asset => asset.symbol === row.symbol &&
+      asset.source?.sha256 === source.sha256 && asset.source.observed_at === source.observed_at &&
+      asset.source.url === source.url && asset.source.kind === source.kind);
+    if (captures.length !== 1) return;
+    const status = captures[0].status;
+    card.append(facts([['원천 자료 상태', status === 'COVERAGE_GAPS' ? '자료 범위에 공백 있음' : label(status)]]),
+      el('code', '원본 캡처 SHA-256 ' + source.sha256, 'digest'));
+  }
   function renderCharts() {
     const chart=current.chart, children=[];
     children.push(note('차트 상태: '+label(chart.status)+(chart.observed_at?' · 관측 '+time(chart.observed_at):'')));
@@ -307,7 +320,7 @@
       }
       if (restricted) {
         d.append(note(CHART_RIGHTS_NOTE),facts([['분석 시각',time(row.as_of)]]));
-        if (row.source) d.append(sourceInfo(row.source),sourceLink(row.source));
+        appendChartSource(d, row, chart.asset_statuses);
         children.push(d);
         continue;
       }
@@ -318,7 +331,8 @@
       if(row.pivots?.length){const p=detail('pivots-'+row.symbol+'-'+row.timeframe,'확인된 고저점 '+row.pivots.length+'개');p.append(facts(row.pivots.map(v=>[(v.kind==='high'?'고점':'저점')+' · '+time(v.time),num(v.price)+' · 확정 '+time(v.confirmed_at)])));d.append(p);}
       for(const scenario of row.scenarios||[])d.append(el('h3',scenario.name),facts([['성립 조건',conditionText(scenario.condition)],['무효화 조건',conditionText(scenario.invalidation)],['관찰할 목표 가격',num(scenario.target)]]));
       if(row.historical_comparison){const c=row.historical_comparison;d.append(el('h3','과거 사건 전 구간과 비교'),facts([['비교 사건 시점',time(c.event_at)],['대조 구간',num(c.control_count)+'개'],['현재와 사건 전 구간의 거리',num(c.event_similarity_distance)],['대조 구간 중 더 가까웠던 비율',percent(c.event_distance_percentile)],['대조 구간 뒤 상승 비율',percent(c.control_forward_positive_fraction)]]),note(c.event_note),note('작은 수익률 패턴 거리는 원인이 같다는 증거가 아닙니다. 이 비교로 예측 확률을 학습하지 않습니다.'));}
-      if(row.source)d.append(sourceInfo(row.source),sourceLink(row.source));children.push(d);
+      appendChartSource(d, row, chart.asset_statuses);
+      children.push(d);
     }
     for(const p of chart.forecasts || []){
       const d=detail('prediction-'+p.id,p.title+' · '+label(p.outcome));d.append(el('p',p.statement),facts([['모의 확률',percent(p.probability)],['발행 시각',time(p.issued_at)],['기한',time(p.expires_at)]]),el('p',p.rationale),el('p',p.method),sourceInfo(p.source),sourceLink(p.source));children.push(d);
