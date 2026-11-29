@@ -291,12 +291,17 @@
       }
       const prior = asset.data_as_of_regression;
       const retreated = prior?.previous_data_as_of && prior?.previous_observed_at;
-      const title = asset.symbol + ' · ' + label(asset.status);
-      const status = detail('chart-source-' + asset.symbol, retreated ? title + ' · 확정봉 시각 후퇴' : title);
+      const hold = asset.forecast_issuance_hold;
+      const held = hold?.reason === 'SOURCE_CUTOFF_REGRESSION' && hold.last_verified_data_as_of;
+      let title = asset.symbol + ' · ' + label(asset.status);
+      if (retreated) title += ' · 확정봉 시각 후퇴';
+      if (held) title += ' · 신규 예측 등록 보류';
+      const status = detail('chart-source-' + asset.symbol, title);
       const clocks = [['WIE 자료 확인', time(source.observed_at)]];
       if (source.data_as_of) clocks.push(['마지막 닫힌 봉', time(source.data_as_of)]);
       if (retreated) clocks.push(['직전 수집의 마지막 닫힌 봉', time(prior.previous_data_as_of)],
         ['직전 수집 시각', time(prior.previous_observed_at)]);
+      if (held) clocks.push(['이전에 확인한 최신 확정봉', time(hold.last_verified_data_as_of)]);
       status.append(facts(clocks), sourceLink(source, '자료 제공자 출처 열기'),
         el('code', '원본 캡처 SHA-256 ' + source.sha256, 'digest'));
       children.push(status);
