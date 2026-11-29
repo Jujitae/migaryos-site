@@ -175,6 +175,11 @@
     byId('run-summary').textContent=current.run?label(current.run.status):'실행 기록 확인 실패';
     byId('run-explanation').textContent=current.integrity.status==='BLOCK'?'영수증 또는 원장 검증을 통과하지 못했습니다. 실행 근거에서 상태를 확인하세요.':
       current.run.status==='WAITING_FOR_FRESH_SOURCE'?'자동 순환은 실행됐고, 새 정식 예측은 충분히 최신인 자료를 기다립니다.':'실행 기록과 실제 예측 결과는 아래에서 따로 확인하세요.';
+    if(current.integrity.status==='VERIFIED'){
+      const issued=current.run?.issued_predictions;
+      byId('run-explanation').textContent+=Number.isSafeInteger(issued)&&issued>=0
+        ?' 이번 회차 등록 예측 '+num(issued)+'건.':' 이번 회차 예측 등록 건수 미확인.';
+    }
     if(current.operation)byId('run-explanation').textContent+=' 독립 운영: '+label(current.operation.status)+'.';
     replace('facts', [['등록된 예측',current.counts.predictions],['결과 기록',current.counts.resolved],['조건대로 결과 확인',current.counts.closed_loops],['검증한 일기',current.counts.diaries]].map(([name,count])=>{const div=el('div');div.append(el('dt',name),el('dd',num(count)+'건'));return div;}));
     const learning=current.learning;
