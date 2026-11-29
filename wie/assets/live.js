@@ -178,7 +178,7 @@
     if(current.integrity.status==='VERIFIED'){
       const issued=current.run?.issued_predictions;
       byId('run-explanation').textContent+=Number.isSafeInteger(issued)&&issued>=0
-        ?' 이번 회차 등록 예측 '+num(issued)+'건.':' 이번 회차 예측 등록 건수 미확인.';
+        ?' 최근 종료 회차 등록 예측 '+num(issued)+'건.':' 최근 종료 회차 예측 등록 건수 미확인.';
     }
     if(current.operation)byId('run-explanation').textContent+=' 독립 운영: '+label(current.operation.status)+'.';
     replace('facts', [['등록된 예측',current.counts.predictions],['결과 기록',current.counts.resolved],['조건대로 결과 확인',current.counts.closed_loops],['검증한 일기',current.counts.diaries]].map(([name,count])=>{const div=el('div');div.append(el('dt',name),el('dd',num(count)+'건'));return div;}));
