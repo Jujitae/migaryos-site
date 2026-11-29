@@ -17419,11 +17419,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-11-29T15:47:18.997551Z",
+  "generated_at": "2026-11-29T16:02:19.478425Z",
   "integrity": {
     "ledger_sha256": "e0209520d79fa4a33f0f9cba4cd2c8d9106a1e47685208b407bf8000b0733117",
     "reasons": [],
-    "snapshot_sha256": "1ef1393e36486b14d948a45c9c13b5153045e25234509ad80674802e8ca3119d",
+    "snapshot_sha256": "9030c4c73a5645d132337bf731dfa51b3fa0ac9c02932fd10a673b75ac577fb4",
     "status": "VERIFIED"
   },
   "learning": {
@@ -17527,14 +17527,14 @@
   "observed_at": "2026-11-29T15:14:35.210808Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-11-29T15:45:48.292399Z",
+      "checked_at": "2026-11-29T16:00:48.243264Z",
       "checkpoint_status": "STALE_CHECKPOINT",
-      "data_observed_at": "2026-11-29T15:15:00Z",
-      "last_confirmed_cycle_finished_at": "2026-11-29T15:27:19.309685Z",
+      "data_observed_at": "2026-11-29T15:30:00Z",
+      "last_confirmed_cycle_finished_at": "2026-11-29T15:47:25.187220Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-11-29T15:45:48.373301Z",
+    "finished_at": null,
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -17544,17 +17544,17 @@
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": 0,
-        "finished_at": "2026-11-29T15:14:35.539435Z",
-        "next_due_at": "2026-11-29T16:00:00Z",
-        "started_at": "2026-11-29T15:00:48.637226Z",
-        "status": "SOURCE_GAPS"
+        "exit_code": null,
+        "finished_at": null,
+        "next_due_at": null,
+        "started_at": "2026-11-29T16:00:48.404810Z",
+        "status": "RUNNING"
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2026-11-29T15:45:48.370300Z",
-        "next_due_at": "2026-11-29T16:00:00Z",
-        "started_at": "2026-11-29T15:45:47.628732Z",
+        "finished_at": "2026-11-29T16:00:48.401809Z",
+        "next_due_at": "2026-11-29T16:15:00Z",
+        "started_at": "2026-11-29T16:00:47.684851Z",
         "status": "SUCCESS"
       },
       "gate": {
@@ -17567,9 +17567,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-11-29T15:45:47.624986Z",
-    "status": "SOURCE_GAPS",
-    "updated_at": "2026-11-29T15:45:48.373301Z"
+    "started_at": "2026-11-29T16:00:47.680345Z",
+    "status": "RUNNING",
+    "updated_at": "2026-11-29T16:00:48.882361Z"
   },
   "predictions": [
     {
