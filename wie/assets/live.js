@@ -201,6 +201,7 @@
         const clocks=[['GDELT 자료 시각',time(source.data_observed_at)],['GDELT 점검 시각',time(source.checked_at)]];
         if(source.last_confirmed_cycle_finished_at)clocks.push(['GDELT 수집 완료 확인',time(source.last_confirmed_cycle_finished_at)]);
         machine.push(facts(clocks));
+        if(source.checkpoint_status==='STALE_CHECKPOINT')machine.push(note('GDELT 체크포인트 갱신이 지연됐습니다.'));
         if(source.source_error===true)machine.push(note('GDELT 원천 자료를 최근 요청에서 읽지 못했습니다.'));
       }else{
         machine.push(note('최근 수집기 점검과 대조할 수 있는 GDELT 자료 시각이 없습니다.'));
