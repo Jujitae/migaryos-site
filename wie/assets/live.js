@@ -193,6 +193,14 @@
     if(inspection==='CAPTURED'||inspection==='SOURCE_UNAVAILABLE'){
       machine.push(facts([['연방관보 공개열람',inspection==='CAPTURED'?'목록 확인 완료':'목록 확인 실패']]));
     }
+    const documentPhase=current.run?.phases?.oracle_documents?.status;
+    const documentStates={
+      WAITING_SOURCE:'원자료 대기', NO_NEW_ID:'새 수집 대상 없음', NEW_IDS_DEFERRED:'새 문서 수집 보류',
+      CAPTURED:'새 문서 수집 기록', SOURCE_GAPS:'일부 문서 수집 실패', SOURCE_BLOCK:'수집 검증 중단'
+    };
+    if(typeof documentPhase==='string'&&Object.hasOwn(documentStates,documentPhase)){
+      machine.push(facts([['공식 문서 수집',documentStates[documentPhase]]]));
+    }
     if(current.operation){
       const operation=current.operation;
       machine.push(facts([['WIE 독립 운영',label(operation.status)],['운영 상태 확인',time(operation.updated_at)]]));
