@@ -17530,11 +17530,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-11-30T07:42:19.189650Z",
+  "generated_at": "2026-11-30T07:47:20.226767Z",
   "integrity": {
     "ledger_sha256": "e0209520d79fa4a33f0f9cba4cd2c8d9106a1e47685208b407bf8000b0733117",
     "reasons": [],
-    "snapshot_sha256": "915bed4dbc2d8126c56701b52176aa7321d87dd5ea64c176fa1098a2a45aadb2",
+    "snapshot_sha256": "b185017271949a3b08b99659488faaec276a439b3c6af252eff09e54db54f7ef",
     "status": "VERIFIED"
   },
   "learning": {
@@ -17638,13 +17638,14 @@
   "observed_at": "2026-11-30T07:06:11.764722Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-11-30T07:30:49.361850Z",
+      "checked_at": "2026-11-30T07:45:47.996498Z",
       "checkpoint_status": "STALE_CHECKPOINT",
       "data_observed_at": "2026-11-30T07:15:00Z",
+      "last_confirmed_cycle_finished_at": "2026-11-30T07:30:49.663734Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-11-30T07:30:49.401383Z",
+    "finished_at": "2026-11-30T07:45:48.255736Z",
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -17661,11 +17662,11 @@
         "status": "SOURCE_GAPS"
       },
       "collector": {
-        "exit_code": 7,
-        "finished_at": "2026-11-30T07:30:49.398378Z",
-        "next_due_at": "2026-11-30T07:45:00Z",
-        "started_at": "2026-11-30T07:30:48.607936Z",
-        "status": "SOURCE_GAPS"
+        "exit_code": 0,
+        "finished_at": "2026-11-30T07:45:48.250744Z",
+        "next_due_at": "2026-11-30T08:00:00Z",
+        "started_at": "2026-11-30T07:45:47.291917Z",
+        "status": "SUCCESS"
       },
       "gate": {
         "exit_code": 2,
@@ -17677,9 +17678,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-11-30T07:30:48.603860Z",
+    "started_at": "2026-11-30T07:45:47.280638Z",
     "status": "SOURCE_GAPS",
-    "updated_at": "2026-11-30T07:30:49.401383Z"
+    "updated_at": "2026-11-30T07:45:48.255736Z"
   },
   "predictions": [
     {
