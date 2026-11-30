@@ -163,6 +163,45 @@
     if(n){n.textContent=state.text;n.dataset.state=state.state;}
     window.dispatchEvent(new CustomEvent('wie:freshness',{detail:state}));
   }
+  function renderLearning(learning) {
+    if (!learning) {
+      replace('learning-content', [note('학습 기록을 검증하지 못했습니다.')]);
+      return;
+    }
+    const evaluation = learning.evaluation || {};
+    const rows = [
+      ['학습에 반영한 확정 결과', num(learning.training_count) + '건'],
+      ['비교용 보조 예측', num(learning.shadow_forecast_count) + '건'],
+      ['미래 결과와 비교한 표본', num(evaluation.paired_count) + '건'],
+      ['비교 결과', label(evaluation.status)],
+      ['학습 시각', time(learning.as_of)]
+    ];
+    const fitStatus = {
+      INSUFFICIENT_DATA: '보정에 필요한 조건별 사례 부족',
+      FITTED: '일부 비교 조건에서 보정 가능'
+    };
+    if (Object.hasOwn(fitStatus, learning.fit_status)) {
+      rows.splice(2, 0, ['확률 보정 상태', fitStatus[learning.fit_status]]);
+    }
+    const validScore = value => Number.isFinite(value) && value >= 0 && value <= 1;
+    const showsScores = Number.isInteger(evaluation.paired_count) && evaluation.paired_count > 0 &&
+      validScore(evaluation.model_brier) && validScore(evaluation.raw_brier);
+    if (showsScores) {
+      const scores = [
+        ['학습 모델 브라이어 점수', evaluation.model_brier],
+        ['기존 예측 브라이어 점수', evaluation.raw_brier],
+        ['50% 고정 기준', evaluation.constant_brier],
+        ['과거 빈도 기준', evaluation.frequency_brier]
+      ];
+      for (const [name, score] of scores) {
+        if (validScore(score)) rows.push([name, score.toFixed(6)]);
+      }
+    }
+    const children = [facts(rows)];
+    if (showsScores) children.push(note('브라이어 점수는 같은 표본에서 확률 오차를 비교하며 낮을수록 좋습니다.'));
+    children.push(note('사전에 기록한 보조 예측을 결과가 확정된 뒤 비교합니다.'));
+    replace('learning-content', children);
+  }
   function render() {
     if(!current)return;
     renderTimes();
@@ -182,9 +221,7 @@
     }
     if(current.operation)byId('run-explanation').textContent+=' 독립 운영: '+label(current.operation.status)+'.';
     replace('facts', [['등록된 예측',current.counts.predictions],['결과 기록',current.counts.resolved],['조건대로 결과 확인',current.counts.closed_loops],['검증한 일기',current.counts.diaries]].map(([name,count])=>{const div=el('div');div.append(el('dt',name),el('dd',num(count)+'건'));return div;}));
-    const learning=current.learning;
-    replace('learning-content',learning?[facts([['학습에 반영한 확정 결과',num(learning.training_count)+'건'],['비교용 보조 예측',num(learning.shadow_forecast_count)+'건'],['미래 결과와 비교한 표본',num(learning.evaluation.paired_count)+'건'],['비교 결과',label(learning.evaluation.status)],['학습 시각',time(learning.as_of)]]),
-      note('보조 예측을 저장한 횟수는 정확도 향상이 아닙니다. 결과가 확정된 뒤에만 사전에 낸 예측과 비교합니다.')]:[note('학습 기록을 검증하지 못했습니다.')]);
+    renderLearning(current.learning);
     replace('diary-list',current.diary.length?[...current.diary].reverse().map(d=>{const n=detail('diary-'+d.day,d.day+' 일기 · 새 결과 '+num(d.resolved)+'건');n.append(facts([['일기 생성',time(d.generated_at)],['이날 관측한 자료',num(d.mentions_observed)+'건'],['판단 후보',num(d.candidates)+'건'],['새 예측',num(d.new_predictions)+'건'],['결과 기록',num(d.resolved)+'건'],['조건대로 결과 확인',num(d.closed_loops)+'건'],['자료 오류',num(d.source_errors)+'건']]),
       note('수집 자료와 판단 후보는 확정된 사건이 아닙니다. 새 확정 결과가 0건이면 그날의 결과 학습도 주장하지 않습니다.'),el('code','일기 증거 SHA-256 '+d.sha256,'digest'));return n;}):[note('공개할 수 있는 검증된 일기가 없습니다.')]);
     renderPredictions();renderCharts();renderMarket();
