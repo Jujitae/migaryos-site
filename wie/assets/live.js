@@ -356,6 +356,13 @@
       children.push(status);
     }
     if (unlinkedStatuses.length) children.push(facts(unlinkedStatuses));
+    const coverage = chart.forecast_coverage;
+    if (coverage) children.push(facts([
+      ['목록에 표시된 예측', num(coverage.listed_count)+'건'],
+      ['공개된 예측 확률', num(coverage.probability_visible_count)+'건'],
+      ['공개된 결과 기록', num(coverage.outcome_visible_count)+'건'],
+      ['확률과 성패가 함께 공개된 예측', num(coverage.comparison_visible_count)+'건'],
+    ]));
     for(const h of chart.hypotheses||[]){
       const d=detail('hypothesis-'+h.id,h.symbol+' · '+conditionText(h.target)+' 가설');
       const t=h.timing;
