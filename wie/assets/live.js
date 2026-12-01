@@ -78,7 +78,10 @@
         star_label:c.symbol+' · '+c.timeframe,title:c.symbol+' · '+c.timeframe,
         kind:restricted?'이용권 제한':'가격 자료에서 계산한 관찰',
         summary:restricted?CHART_RIGHTS_NOTE:'기준 가격 '+num(c.price)+' · 자료 시각 '+time(c.data_as_of),
-        times:[{label:'자료 확인',value:time(c.as_of)}],
+        times:[{label:'분석 시각',value:time(c.as_of)},
+          ...(restricted ? [{label:'입력 봉 마감 시각',value:time(c.data_as_of)}] : []),
+          ...(restricted && c.source ? [{label:'출처 관측 시각',value:time(c.source.observed_at)},
+            {label:'출처 마지막 자료 시각',value:time(c.source.data_as_of)}] : [])],
         sections:[...(restricted?[]:[{title:'관찰한 가격대',body:'지지 '+(c.support||[]).map(z=>num(z.price)).join(', ')+' · 저항 '+(c.resistance||[]).map(z=>num(z.price)).join(', ')},
           {title:'해석의 한계',body:'과거 가격에서 고저점과 채널을 계산한 값입니다. 미래의 적중률이나 인과관계를 입증하지 않습니다.'}]),
           ...(trackingIndex ? [{title:trackingIndex.title,body:trackingIndex.body}] : [])],
@@ -385,7 +388,7 @@
           ...trackingIndex.sources.map(source=>sourceLink(source,source.label)));
       }
       if (restricted) {
-        d.append(note(CHART_RIGHTS_NOTE),facts([['분석 시각',time(row.as_of)]]));
+        d.append(note(CHART_RIGHTS_NOTE),facts([['분석 시각',time(row.as_of)],['입력 봉 마감 시각',time(row.data_as_of)]]));
         appendChartSource(d, row, chart.asset_statuses);
         children.push(d);
         continue;
