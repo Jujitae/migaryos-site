@@ -427,7 +427,26 @@
       if(row.fibonacci?.levels)d.append(el('h3','고정된 기준점의 되돌림 가격'),facts(Object.entries(row.fibonacci.levels).map(([ratio,value])=>[ratio,num(value)])));
       for(const c of row.channels||[])d.append(el('h3',num(c.lookback)+'개 봉의 평행 채널'),facts([['하단',num(c.lower)],['중심',num(c.mid)],['상단',num(c.upper)],['7일 뒤 기하학적 연장',num(c.projected.lower)+'–'+num(c.projected.upper)]]),note('과거 가격 범위에 맞춘 선을 연장한 값입니다. 미래 가격의 신뢰구간이 아닙니다.'));
       if(row.pivots?.length){const p=detail('pivots-'+row.symbol+'-'+row.timeframe,'확인된 고저점 '+row.pivots.length+'개');p.append(facts(row.pivots.map(v=>[(v.kind==='high'?'고점':'저점')+' · '+time(v.time),num(v.price)+' · 확정 '+time(v.confirmed_at)])));d.append(p);}
-      for(const scenario of row.scenarios||[])d.append(el('h3',scenario.name),facts([['성립 조건',conditionText(scenario.condition)],['무효화 조건',conditionText(scenario.invalidation)],['관찰할 목표 가격',num(scenario.target)]]));
+      for (const scenario of row.scenarios || []) {
+        const items = [
+          ['성립 조건', conditionText(scenario.condition)],
+          ['무효화 조건', conditionText(scenario.invalidation)],
+          ['관찰할 목표 가격', num(scenario.target)],
+        ];
+        const distance = scenario.target_distance_price_units;
+        const basisPoints = scenario.target_distance_bps;
+        if (scenario.target_distance_reference === 'CONDITION_THRESHOLD_NOT_EXECUTABLE_ENTRY'
+            && scenario.evidence_status === 'UNCALIBRATED_GEOMETRY'
+            && scenario.transaction_cost_status === 'NOT_APPLIED'
+            && scenario.expected_profit === null && scenario.action_authority === 'NONE'
+            && Number.isFinite(distance) && distance >= 0
+            && (basisPoints === null || (Number.isFinite(basisPoints) && basisPoints >= 0))) {
+          const relativeDistance = basisPoints === null ? '' : ` (${num(basisPoints)}bp)`;
+          items.push(['조건선부터 목표까지', num(distance) + relativeDistance],
+            ['거래 비용', '미반영'], ['예상 수익', '미산출']);
+        }
+        d.append(el('h3', scenario.name), facts(items));
+      }
       if(row.historical_comparison){const c=row.historical_comparison;d.append(el('h3','과거 사건 전 구간과 비교'),facts([['비교 사건 시점',time(c.event_at)],['대조 구간',num(c.control_count)+'개'],['현재와 사건 전 구간의 거리',num(c.event_similarity_distance)],['대조 구간 중 더 가까웠던 비율',percent(c.event_distance_percentile)],['대조 구간 뒤 상승 비율',percent(c.control_forward_positive_fraction)]]),note(c.event_note),note('작은 수익률 패턴 거리는 원인이 같다는 증거가 아닙니다. 이 비교로 예측 확률을 학습하지 않습니다.'));}
       appendChartSource(d, row, chart.asset_statuses);
       children.push(d);
