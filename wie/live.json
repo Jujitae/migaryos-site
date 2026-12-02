@@ -18030,11 +18030,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-02T10:22:19.145653Z",
+  "generated_at": "2026-12-02T10:32:19.448927Z",
   "integrity": {
     "ledger_sha256": "e0209520d79fa4a33f0f9cba4cd2c8d9106a1e47685208b407bf8000b0733117",
     "reasons": [],
-    "snapshot_sha256": "cb7d1dbde0b991763dd1b4870071572fd6cab1f53b097353a3fbeb3875d853ba",
+    "snapshot_sha256": "aa46d45cec77c6b6b417c22cc3a47d9c5d71b592bfbd7ff10b0c639f7f3ad875",
     "status": "VERIFIED"
   },
   "learning": {
@@ -18138,14 +18138,13 @@
   "observed_at": "2026-12-02T10:09:31.602539Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-02T10:15:48.230607Z",
+      "checked_at": "2026-12-02T10:30:48.000757Z",
       "checkpoint_status": "STALE_CHECKPOINT",
       "data_observed_at": "2026-12-02T09:45:00Z",
-      "last_confirmed_cycle_finished_at": "2026-12-02T10:00:35.239209Z",
-      "source_error": false,
+      "source_error": true,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-02T10:15:48.326585Z",
+    "finished_at": "2026-12-02T10:30:48.039193Z",
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -18162,11 +18161,11 @@
         "status": "SOURCE_GAPS"
       },
       "collector": {
-        "exit_code": 0,
-        "finished_at": "2026-12-02T10:15:48.323586Z",
-        "next_due_at": "2026-12-02T10:30:00Z",
-        "started_at": "2026-12-02T10:15:47.567354Z",
-        "status": "SUCCESS"
+        "exit_code": 7,
+        "finished_at": "2026-12-02T10:30:48.036193Z",
+        "next_due_at": "2026-12-02T10:45:00Z",
+        "started_at": "2026-12-02T10:30:47.545558Z",
+        "status": "SOURCE_GAPS"
       },
       "gate": {
         "exit_code": 2,
@@ -18178,9 +18177,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-02T10:15:47.562349Z",
+    "started_at": "2026-12-02T10:30:47.540553Z",
     "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-02T10:15:48.326585Z"
+    "updated_at": "2026-12-02T10:30:48.039193Z"
   },
   "predictions": [
     {
