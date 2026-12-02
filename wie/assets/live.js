@@ -117,19 +117,26 @@
   const filingUrl = ref => typeof ref.filing_url==='string' && /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/\d{18}\/\d{10}-\d{2}-\d{6}-index\.html$/.test(ref.filing_url) ? ref.filing_url : null;
   function predictionStory(p, raw, prefix='prediction-') {
     const sources = p.source?.url ? [{label:p.source.attribution||'근거 출처 열기',url:p.source.url}] : [];
-    for (const ref of outcomeSources(p,raw)) {
+    const times = [{label:'등록 시각',value:time(p.issued_at)},{label:'결과 기한',value:time(p.expires_at)},
+      {label:'WIE 자료 확인 시각',value:time(p.source?.observed_at)},
+      {label:'자료 관측일',value:p.source?.data_date||'미확인'}];
+    const sections = [{title:'무엇을 예상하나요?',body:`등록 확률 ${percent(p.probability)} · 현재 결과 ${label(raw.outcome)}`},
+      {title:'왜 이 예측을 살피나요?',body:p.rationale},{title:'어떤 방법으로 판단하나요?',body:p.method}];
+    const outcomeRefs = outcomeSources(p,raw);
+    if (raw.outcome) {
+      times.push({label:'결과 기록 시각',value:time(raw.resolved_at)});
+      if (!outcomeRefs.length) sections.push({title:'판정 근거',body:'공개 판정 자료 없음'});
+    }
+    for (const [index, ref] of outcomeRefs.entries()) {
+      const evidenceLabel = outcomeRefs.length === 1 ? '판정 자료 확보 시각' : `판정 자료 ${index + 1} 확보 시각`;
+      times.push({label:evidenceLabel,value:time(ref.observed_at)});
       sources.push({label:ref.attribution ? '판정 근거 · '+ref.attribution : '판정 근거 열기',url:ref.url});
       const filing = filingUrl(ref);
       if(filing)sources.push({label:'SEC 판정 공시 열기',url:filing});
     }
     return {id:prefix+p.id,star_label:p.title+' · '+p.id,title:p.title,kind:'예측 기록 '+raw.id+' · '+label(raw.outcome),
       summary:p.statement || '기존 원장에 등록된 예측의 공개 요약입니다. 원문은 이 화면에 공개하지 않습니다.',
-      times:[{label:'등록 시각',value:time(p.issued_at)},{label:'결과 기한',value:time(p.expires_at)},
-        {label:'WIE 자료 확인 시각',value:time(p.source?.observed_at)},
-        {label:'자료 관측일',value:p.source?.data_date||'미확인'}],
-      sections:[{title:'무엇을 예상하나요?',body:`등록 확률 ${percent(p.probability)} · 현재 결과 ${label(raw.outcome)}`},
-        {title:'왜 이 예측을 살피나요?',body:p.rationale},{title:'어떤 방법으로 판단하나요?',body:p.method}],
-      sources,node_labels:[raw.id]};
+      times,sections,sources,node_labels:[raw.id]};
   }
   const api = {valid,freshness,stories,time,label,PRIMARY};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
