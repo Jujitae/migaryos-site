@@ -82,6 +82,7 @@
     for (const c of data.chart?.analyses || []) {
       const restricted = c.status === 'RIGHTS_RESTRICTED';
       const trackingIndex = chartTrackingIndex(c);
+      const capture = matchingChartCapture(c, data.chart.asset_statuses);
       const times = [{label:'계산 시각',value:time(c.as_of)}];
       if (restricted) times.push({label:'입력 봉 마감 시각',value:time(c.data_as_of)});
       if (restricted && c.source) times.push(
@@ -93,7 +94,8 @@
         kind:restricted ? label(c.status) : '가격 자료에서 계산한 관찰',
         summary:restricted ? CHART_RIGHTS_NOTE : '기준 가격 '+num(c.price)+' · 입력 봉 마감 '+time(c.data_as_of),
         times,
-        sections:[...(restricted ? [] : [{title:'관찰한 가격대',body:'지지 '+(c.support||[]).map(z=>num(z.price)).join(', ')+' · 저항 '+(c.resistance||[]).map(z=>num(z.price)).join(', ')},
+        sections:[...(capture ? [{title:'원천 자료 상태',body:chartSourceLabel(capture.status)}] : []),
+          ...(restricted ? [] : [{title:'관찰한 가격대',body:'지지 '+(c.support||[]).map(z=>num(z.price)).join(', ')+' · 저항 '+(c.resistance||[]).map(z=>num(z.price)).join(', ')},
           {title:'해석의 한계',body:'과거 가격에서 고저점과 채널을 계산한 값입니다. 미래의 적중률이나 인과관계를 입증하지 않습니다.'}]),
           ...(trackingIndex ? [{title:trackingIndex.title,body:trackingIndex.body}] : [])],
         sources:[{label:'차트 기록 상세',url:'https://migaryos.com/wie/status/#chart-'+c.symbol+'-'+c.timeframe},
@@ -360,17 +362,21 @@
   function chartSourceLabel(status) {
     return status === 'COVERAGE_GAPS' ? '자료 범위에 공백 있음' : label(status);
   }
+  function matchingChartCapture(row, assetStatuses) {
+    const source = row.source;
+    if (!source?.url || !source.observed_at || !/^[a-f0-9]{64}$/.test(source.sha256)) return null;
+    const captures = (assetStatuses || []).filter(asset => asset.symbol === row.symbol &&
+      asset.source?.sha256 === source.sha256 && asset.source.observed_at === source.observed_at &&
+      asset.source.url === source.url && asset.source.kind === source.kind);
+    return captures.length === 1 ? captures[0] : null;
+  }
   function appendChartSource(card, row, assetStatuses) {
     const source = row.source;
     if (!source) return;
     card.append(sourceInfo(source), sourceLink(source));
-    if (!source.url || !source.observed_at || !/^[a-f0-9]{64}$/.test(source.sha256)) return;
-    const captures = (assetStatuses || []).filter(asset => asset.symbol === row.symbol &&
-      asset.source?.sha256 === source.sha256 && asset.source.observed_at === source.observed_at &&
-      asset.source.url === source.url && asset.source.kind === source.kind);
-    if (captures.length !== 1) return;
-    const status = captures[0].status;
-    card.append(facts([['원천 자료 상태', chartSourceLabel(status)]]),
+    const capture = matchingChartCapture(row, assetStatuses);
+    if (!capture) return;
+    card.append(facts([['원천 자료 상태', chartSourceLabel(capture.status)]]),
       el('code', '원본 캡처 SHA-256 ' + source.sha256, 'digest'));
   }
   function renderCharts() {
