@@ -280,14 +280,16 @@
         const remaining=source.missing_archive_count;
         const savedAt=Date.parse(source.data_observed_at);
         const providerAt=Date.parse(source.provider_tail_at);
-        const partialAt=Date.parse(source.last_partial_cycle_finished_at);
         const checkedAt=Date.parse(source.checked_at);
-        if(operation.stale===false && collector?.status==='SOURCE_GAPS' && collector.exit_code===7 &&
+        const partial=collector?.status==='SOURCE_GAPS' && collector.exit_code===7;
+        const confirmed=collector?.status==='SUCCESS' && collector.exit_code===0;
+        const coverageAt=Date.parse(partial ? source.last_partial_cycle_finished_at : source.last_confirmed_cycle_finished_at);
+        if(operation.stale===false && (confirmed || partial) &&
             source.checkpoint_status==='STALE_CHECKPOINT' && source.source_error===false &&
             Number.isSafeInteger(remaining) && remaining>0 && providerAt-savedAt===remaining*900000 &&
-            providerAt<=partialAt && partialAt<=checkedAt){
-          clocks.push(['GDELT 부분 수집 종료',time(source.last_partial_cycle_finished_at)],
-            ['GDELT 제공자 최신 시각',time(source.provider_tail_at)],
+            providerAt<=coverageAt && coverageAt<=checkedAt){
+          if(partial)clocks.push(['GDELT 부분 수집 종료',time(source.last_partial_cycle_finished_at)]);
+          clocks.push(['GDELT 제공자 최신 시각',time(source.provider_tail_at)],
             ['GDELT 남은 자료',num(remaining)+'개 (15분 단위)']);
         }
         machine.push(facts(clocks));
