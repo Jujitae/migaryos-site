@@ -325,6 +325,9 @@
       const body=document.createElementNS(ns,'rect');body.setAttribute('x',x(i)-candleWidth/2);body.setAttribute('y',Math.min(y(c.open??c.close),y(c.close)));body.setAttribute('width',candleWidth);body.setAttribute('height',Math.max(1,Math.abs(y(c.open??c.close)-y(c.close))));body.setAttribute('fill',color);svg.append(body);});
     for(const [i,anchor] of [[0,'start'],[history.length-1,'end']]){const text=document.createElementNS(ns,'text');text.textContent=history[i].time.slice(0,10);text.setAttribute('x',x(i));text.setAttribute('y','245');text.setAttribute('text-anchor',anchor);text.setAttribute('fill','#b0becb');text.setAttribute('font-size','12');svg.append(text);}return svg;
   }
+  function chartSourceLabel(status) {
+    return status === 'COVERAGE_GAPS' ? '자료 범위에 공백 있음' : label(status);
+  }
   function appendChartSource(card, row, assetStatuses) {
     const source = row.source;
     if (!source) return;
@@ -335,7 +338,7 @@
       asset.source.url === source.url && asset.source.kind === source.kind);
     if (captures.length !== 1) return;
     const status = captures[0].status;
-    card.append(facts([['원천 자료 상태', status === 'COVERAGE_GAPS' ? '자료 범위에 공백 있음' : label(status)]]),
+    card.append(facts([['원천 자료 상태', chartSourceLabel(status)]]),
       el('code', '원본 캡처 SHA-256 ' + source.sha256, 'digest'));
   }
   function renderCharts() {
@@ -345,7 +348,7 @@
     for (const asset of chart.asset_statuses || []) {
       const source = asset.source;
       if (!source) {
-        const status = label(asset.status);
+        const status = chartSourceLabel(asset.status);
         unlinkedStatuses.push([asset.symbol, asset.observed_at ? status + ' · 자료 확인 ' + time(asset.observed_at) : status]);
         continue;
       }
@@ -353,7 +356,7 @@
       const retreated = prior?.previous_data_as_of && prior?.previous_observed_at;
       const hold = asset.forecast_issuance_hold;
       const held = hold?.reason === 'SOURCE_CUTOFF_REGRESSION' && hold.last_verified_data_as_of;
-      let title = asset.symbol + ' · ' + label(asset.status);
+      let title = asset.symbol + ' · ' + chartSourceLabel(asset.status);
       if (retreated) title += ' · 확정봉 시각 후퇴';
       if (held) title += ' · 신규 예측 등록 보류';
       const status = detail('chart-source-' + asset.symbol, title);
