@@ -256,6 +256,20 @@
       if(source?.source_id==='gdelt:mentions'){
         const clocks=[['GDELT 자료 시각',time(source.data_observed_at)],['GDELT 점검 시각',time(source.checked_at)]];
         if(source.last_confirmed_cycle_finished_at)clocks.push(['GDELT 수집 완료 확인',time(source.last_confirmed_cycle_finished_at)]);
+        const collector=operation.jobs?.collector;
+        const remaining=source.missing_archive_count;
+        const savedAt=Date.parse(source.data_observed_at);
+        const providerAt=Date.parse(source.provider_tail_at);
+        const partialAt=Date.parse(source.last_partial_cycle_finished_at);
+        const checkedAt=Date.parse(source.checked_at);
+        if(operation.stale===false && collector?.status==='SOURCE_GAPS' && collector.exit_code===7 &&
+            source.checkpoint_status==='STALE_CHECKPOINT' && source.source_error===false &&
+            Number.isSafeInteger(remaining) && remaining>0 && providerAt-savedAt===remaining*900000 &&
+            providerAt<=partialAt && partialAt<=checkedAt){
+          clocks.push(['GDELT 부분 수집 종료',time(source.last_partial_cycle_finished_at)],
+            ['GDELT 제공자 최신 시각',time(source.provider_tail_at)],
+            ['GDELT 남은 자료',num(remaining)+'개 (15분 단위)']);
+        }
         machine.push(facts(clocks));
         if(source.checkpoint_status==='STALE_CHECKPOINT')machine.push(note('GDELT 체크포인트 갱신이 지연됐습니다.'));
         if(source.source_error===true)machine.push(note('GDELT 원천 자료를 최근 요청에서 읽지 못했습니다.'));
