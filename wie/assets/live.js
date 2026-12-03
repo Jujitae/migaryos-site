@@ -293,11 +293,12 @@
         const coverageAt=Date.parse(partial ? source.last_partial_cycle_finished_at : source.last_confirmed_cycle_finished_at);
         if(operation.stale===false && (confirmed || partial) &&
             source.checkpoint_status==='STALE_CHECKPOINT' && source.source_error===false &&
-            Number.isSafeInteger(remaining) && remaining>0 && providerAt-savedAt===remaining*900000 &&
+            Number.isSafeInteger(remaining) && remaining>=0 && (confirmed || remaining>0) &&
+            providerAt-savedAt===remaining*900000 &&
             providerAt<=coverageAt && coverageAt<=checkedAt){
           if(partial)clocks.push(['GDELT 부분 수집 종료',time(source.last_partial_cycle_finished_at)]);
           clocks.push(['GDELT 제공자 최신 시각',time(source.provider_tail_at)],
-            ['GDELT 남은 자료',num(remaining)+'개 (15분 단위)']);
+            [remaining===0 ? 'GDELT 수집 완료 시 남은 자료' : 'GDELT 남은 자료',num(remaining)+'개 (15분 단위)']);
         }
         machine.push(facts(clocks));
         if(source.checkpoint_status==='STALE_CHECKPOINT')machine.push(note('GDELT 체크포인트 갱신이 지연됐습니다.'));
