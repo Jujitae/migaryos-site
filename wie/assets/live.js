@@ -115,6 +115,8 @@
     return refs.filter(ref => typeof ref?.url==='string' && ref.url.startsWith('https://'));
   }
   const filingUrl = ref => typeof ref.filing_url==='string' && /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/\d{18}\/\d{10}-\d{2}-\d{6}-index\.html$/.test(ref.filing_url) ? ref.filing_url : null;
+  const predictionCounterevidence = p => Array.isArray(p.counterevidence)
+    ? p.counterevidence.filter(note => typeof note === 'string' && note.trim()) : [];
   function predictionStory(p, raw, prefix='prediction-') {
     const sources = p.source?.url ? [{label:p.source.attribution||'근거 출처 열기',url:p.source.url}] : [];
     const times = [{label:'등록 시각',value:time(p.issued_at)},{label:'결과 기한',value:time(p.expires_at)},
@@ -122,6 +124,8 @@
       {label:'자료 관측일',value:p.source?.data_date||'미확인'}];
     const sections = [{title:'무엇을 예상하나요?',body:`등록 확률 ${percent(p.probability)} · 현재 결과 ${label(raw.outcome)}`},
       {title:'왜 이 예측을 살피나요?',body:p.rationale},{title:'어떤 방법으로 판단하나요?',body:p.method}];
+    const counterevidence = predictionCounterevidence(p);
+    if (counterevidence.length) sections.push({title:'반대 근거',body:counterevidence.join(' ')});
     const outcomeRefs = outcomeSources(p,raw);
     if (raw.outcome) {
       times.push({label:'결과 기록 시각',value:time(raw.resolved_at)});
@@ -344,6 +348,12 @@
         ? sourceLink(p.source,'예측 등록 출처 열기')
         : sourceLink({url:raw.source_directory_url},'공식 기관 자료 찾기'));
       if(p.probability_mode==='CANONICAL_ADVISORY')n.append(facts([['학습 전 비교 확률',percent(p.raw_probability)],['해당 종류의 학습 결과',num(p.family_training_count)+'건'],['판정 자료 대기 마감',time(p.resolution_deadline)]]),note('등록 확률은 정식 원장에 봉인된 값입니다. 아래 차트의 모의 확률과 구분합니다.'),sourceInfo(p.source));
+      const counterevidence = predictionCounterevidence(p);
+      if (counterevidence.length) {
+        const list = el('ul');
+        list.append(...counterevidence.map(note => el('li', note)));
+        n.append(el('h3', '반대 근거'), list);
+      }
       if(p.source?.sha256)n.append(el('code','예측 등록 자료 SHA-256 '+p.source.sha256,'digest'));
       const outcomeRefs = outcomeSources(p,raw);
       if(outcomeRefs.length){
