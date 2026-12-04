@@ -18634,11 +18634,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-04T09:52:19.396002Z",
+  "generated_at": "2026-12-04T09:57:18.614800Z",
   "integrity": {
     "ledger_sha256": "71e864f124c9110037088174124c3c98f2a81a54624dad95365e907c1f2510ad",
     "reasons": [],
-    "snapshot_sha256": "3f8a0c60263ac5300df32ea0aec8715260d9b8bb2391939557c03cf5a7015c30",
+    "snapshot_sha256": "d29dcfba27b061757e9abc040ad4b12810b89d44a06630d8230d984c750c6992",
     "status": "VERIFIED"
   },
   "learning": {
@@ -21696,7 +21696,12 @@
             "day": "2026-12-04",
             "missing_slots": 0,
             "pending_slots": 0,
-            "source_status": "WINDOW_OPEN"
+            "source_status": "WINDOW_OPEN",
+            "verified_batch_counts": {
+              "awaiting_custody": 0,
+              "projected_cases": 22,
+              "reused_documents": 22
+            }
           }
         ],
         "status": "NO_NEW_ID"
