@@ -426,10 +426,13 @@
       }
       const prior = asset.data_as_of_regression;
       const retreated = prior?.previous_data_as_of && prior?.previous_observed_at;
+      const revision = asset.closed_input_revision;
+      const revised = revision?.data_as_of && revision.previous_observed_at;
       const hold = asset.forecast_issuance_hold;
       const held = hold?.reason === 'SOURCE_CUTOFF_REGRESSION' && hold.last_verified_data_as_of;
       let title = asset.symbol + ' · ' + chartSourceLabel(asset.status);
       if (retreated) title += ' · 확정봉 시각 후퇴';
+      if (revised) title += ' · 같은 기준시각의 확정봉 입력 변경';
       if (held) {
         title += ' · 신규 예측 등록 보류';
         if (asset.symbol) issuanceHolds.add(asset.symbol);
@@ -440,6 +443,7 @@
       if (source.data_as_of) clocks.push([daily ? YAHOO_DAILY_CUTOFF_LABEL : '마지막 닫힌 봉', time(source.data_as_of)]);
       if (retreated) clocks.push([daily ? '직전 수집의 일봉 판독 기준 시각' : '직전 수집의 마지막 닫힌 봉', time(prior.previous_data_as_of)],
         ['직전 수집 시각', time(prior.previous_observed_at)]);
+      if (revised) clocks.push(['비교한 이전 관측', time(revision.previous_observed_at)]);
       if (held) clocks.push([daily ? '이전에 확인한 최신 일봉 판독 기준 시각' : '이전에 확인한 최신 확정봉', time(hold.last_verified_data_as_of)]);
       status.append(facts(clocks));
       if (daily && source.data_as_of) status.append(note(YAHOO_DAILY_CUTOFF_NOTE));
