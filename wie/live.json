@@ -2081,6 +2081,10 @@
     ],
     "asset_statuses": [
       {
+        "closed_input_revision": {
+          "data_as_of": "2026-12-04T00:00:00Z",
+          "previous_observed_at": "2026-12-04T04:01:21Z"
+        },
         "fresh_until": "2026-12-09T00:00:00Z",
         "observed_at": "2026-12-04T05:01:28Z",
         "source": {
@@ -2094,6 +2098,10 @@
         "symbol": "SPX"
       },
       {
+        "closed_input_revision": {
+          "data_as_of": "2026-12-04T00:00:00Z",
+          "previous_observed_at": "2026-12-04T04:01:22Z"
+        },
         "fresh_until": "2026-12-09T00:00:00Z",
         "observed_at": "2026-12-04T05:01:29Z",
         "source": {
@@ -2107,6 +2115,10 @@
         "symbol": "NASDAQ100"
       },
       {
+        "closed_input_revision": {
+          "data_as_of": "2026-12-04T00:00:00Z",
+          "previous_observed_at": "2026-12-04T04:01:23Z"
+        },
         "fresh_until": "2026-12-09T00:00:00Z",
         "observed_at": "2026-12-04T05:01:30Z",
         "source": {
@@ -17215,7 +17227,7 @@
   "counts": {
     "closed_loops": 79,
     "diaries": 88,
-    "mentions": 1238083,
+    "mentions": 1238196,
     "predictions": 177,
     "resolved": 114,
     "sealed": 175
@@ -18634,11 +18646,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-04T05:27:19.257333Z",
+  "generated_at": "2026-12-04T05:32:18.633868Z",
   "integrity": {
     "ledger_sha256": "71e864f124c9110037088174124c3c98f2a81a54624dad95365e907c1f2510ad",
     "reasons": [],
-    "snapshot_sha256": "54d285f0b37836dc74a000360f8072604f51d78ca0893e1b16c0ab03ff43187d",
+    "snapshot_sha256": "147288f9e5cbed7523e8b20c8d857e2965a1c05e976d71abc5a41508c5c8460e",
     "status": "VERIFIED"
   },
   "learning": {
@@ -18742,16 +18754,16 @@
   "observed_at": "2026-12-04T05:06:37.289783Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-04T05:15:47.915821Z",
+      "checked_at": "2026-12-04T05:30:47.887490Z",
       "checkpoint_status": "STALE_CHECKPOINT",
-      "data_observed_at": "2026-12-04T05:00:00Z",
-      "last_confirmed_cycle_finished_at": "2026-12-04T05:09:36.099110Z",
+      "data_observed_at": "2026-12-04T05:15:00Z",
+      "last_confirmed_cycle_finished_at": "2026-12-04T05:29:15.659375Z",
       "missing_archive_count": 0,
-      "provider_tail_at": "2026-12-04T05:00:00Z",
+      "provider_tail_at": "2026-12-04T05:15:00Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-04T05:15:48.019782Z",
+    "finished_at": "2026-12-04T05:30:47.990575Z",
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -18769,9 +18781,9 @@
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2026-12-04T05:15:48.018277Z",
-        "next_due_at": "2026-12-04T05:30:00Z",
-        "started_at": "2026-12-04T05:15:47.362421Z",
+        "finished_at": "2026-12-04T05:30:47.987505Z",
+        "next_due_at": "2026-12-04T05:45:00Z",
+        "started_at": "2026-12-04T05:30:47.332788Z",
         "status": "SUCCESS"
       },
       "gate": {
@@ -18784,9 +18796,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-04T05:15:47.358422Z",
+    "started_at": "2026-12-04T05:30:47.328208Z",
     "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-04T05:15:48.019782Z"
+    "updated_at": "2026-12-04T05:30:47.990575Z"
   },
   "predictions": [
     {
@@ -21714,8 +21726,8 @@
   "schema": "wie.public-live/1",
   "sections": {
     "analytics": {
-      "observed_at": "2026-12-04T05:09:08Z",
-      "sha256": "0deabceaa0b38dcd7bb8db036063fe96d0c9c71ce9294031ed4e716ca296d9de"
+      "observed_at": "2026-12-04T05:29:11Z",
+      "sha256": "9593e72424b688811e31b4b08c7089a2d5758992f1c43dfa325ec15fb67a8ba7"
     },
     "canonical_chart": "VERIFIED",
     "chart": "VERIFIED",
