@@ -18634,11 +18634,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-04T03:17:18.507902Z",
+  "generated_at": "2026-12-04T03:22:19.023271Z",
   "integrity": {
     "ledger_sha256": "71e864f124c9110037088174124c3c98f2a81a54624dad95365e907c1f2510ad",
     "reasons": [],
-    "snapshot_sha256": "f952961b72bb217ed31b9c5f22f215ec54b4c05bfd949ee5c7e2d9feca53122c",
+    "snapshot_sha256": "309580ff4377aff1f91f735d6d54f8cd6dae21c8c6fc6caf43cac9b9d1860f12",
     "status": "VERIFIED"
   },
   "learning": {
@@ -21694,8 +21694,11 @@
         "days": [
           {
             "day": "2026-12-04",
+            "live_document_limit": 20,
             "missing_slots": 0,
             "pending_slots": 0,
+            "planned_count": 22,
+            "reason_code": "SOURCE_DAY_DOCUMENT_LIMIT",
             "source_status": "WINDOW_OPEN"
           }
         ],
