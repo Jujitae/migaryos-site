@@ -18654,11 +18654,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-04T20:32:18.401918Z",
+  "generated_at": "2026-12-04T20:47:18.434989Z",
   "integrity": {
     "ledger_sha256": "3fe48ff6b6d06cfcd934e2653b2db308b312329a24f3018c0f3a8f67707f0c7d",
     "reasons": [],
-    "snapshot_sha256": "cbf52a34ea482dcd482b2fc4a7e64aae68316a2235ffd2ae979d5547e4e26650",
+    "snapshot_sha256": "438e8760b88d61768f6807f52341a3a75be476f03a0ba3a34ffeae7ee65f6c11",
     "status": "VERIFIED"
   },
   "learning": {
@@ -18762,16 +18762,13 @@
   "observed_at": "2026-12-04T20:09:43.383583Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-04T20:30:48.933293Z",
+      "checked_at": "2026-12-04T20:45:50.118599Z",
       "checkpoint_status": "STALE_CHECKPOINT",
       "data_observed_at": "2026-12-04T20:00:00Z",
-      "last_confirmed_cycle_finished_at": "2026-12-04T20:12:21.003816Z",
-      "missing_archive_count": 0,
-      "provider_tail_at": "2026-12-04T20:00:00Z",
-      "source_error": false,
+      "source_error": true,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-04T20:30:49.006615Z",
+    "finished_at": "2026-12-04T20:45:50.157476Z",
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -18788,11 +18785,11 @@
         "status": "SOURCE_GAPS"
       },
       "collector": {
-        "exit_code": 0,
-        "finished_at": "2026-12-04T20:30:49.004586Z",
-        "next_due_at": "2026-12-04T20:45:00Z",
-        "started_at": "2026-12-04T20:30:48.372147Z",
-        "status": "SUCCESS"
+        "exit_code": 7,
+        "finished_at": "2026-12-04T20:45:50.154476Z",
+        "next_due_at": "2026-12-04T21:00:00Z",
+        "started_at": "2026-12-04T20:45:49.507736Z",
+        "status": "SOURCE_GAPS"
       },
       "gate": {
         "exit_code": 2,
@@ -18804,9 +18801,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-04T20:30:48.366071Z",
+    "started_at": "2026-12-04T20:45:49.503737Z",
     "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-04T20:30:49.006615Z"
+    "updated_at": "2026-12-04T20:45:50.157476Z"
   },
   "predictions": [
     {
