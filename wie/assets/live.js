@@ -278,11 +278,17 @@
         if(typeof day?.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day.day)||
             !Object.hasOwn(documentCoverageStates,day.source_status)||
             ![day.missing_slots,day.pending_slots].every(count=>Number.isSafeInteger(count)&&count>=0))continue;
-        machine.push(facts([
+        const details = [
           ['연방관보 '+day.day,documentCoverageStates[day.source_status]],
           ['확인 회차 누락',num(day.missing_slots)+'회'],
           ['확인 대기',num(day.pending_slots)+'회']
-        ]));
+        ];
+        const { planned_count: planned, live_document_limit: limit } = day;
+        if (documentPhase === 'SOURCE_BLOCK' && day.reason_code === 'SOURCE_DAY_DOCUMENT_LIMIT' &&
+            Number.isSafeInteger(planned) && Number.isSafeInteger(limit) && 1 <= limit && limit < planned) {
+          details.push(['일일 문서 수집 상한 초과',num(planned)+'건 대상 · 상한 '+num(limit)+'건']);
+        }
+        machine.push(facts(details));
       }
     }
     if(current.operation){
