@@ -263,7 +263,7 @@
     const documentPhase=oracleDocuments?.status;
     const documentStates={
       WAITING_SOURCE:'원자료 대기', NO_NEW_ID:'새 수집 대상 없음', NEW_IDS_DEFERRED:'새 문서 수집 보류',
-      CAPTURED:'새 문서 수집 기록', SOURCE_GAPS:'일부 문서 수집 실패', SOURCE_BLOCK:'수집 검증 중단'
+      CAPTURED:'새 문서 수집 기록', SOURCE_GAPS:'문서 수집에 공백 있음', SOURCE_BLOCK:'수집 검증 중단'
     };
     if(typeof documentPhase==='string'&&Object.hasOwn(documentStates,documentPhase)){
       machine.push(facts([['공식 문서 수집',documentStates[documentPhase]]]));
@@ -287,6 +287,13 @@
         if (documentPhase === 'SOURCE_BLOCK' && day.reason_code === 'SOURCE_DAY_DOCUMENT_LIMIT' &&
             Number.isSafeInteger(planned) && Number.isSafeInteger(limit) && 1 <= limit && limit < planned) {
           details.push(['일일 문서 수집 상한 초과',num(planned)+'건 대상 · 상한 '+num(limit)+'건']);
+        }
+        const { reused_documents: reused, projected_cases: projected, awaiting_custody: awaiting } = day.verified_batch_counts || {};
+        if (['NO_NEW_ID','SOURCE_GAPS'].includes(documentPhase) && Number.isSafeInteger(reused) && reused > 0 && projected === reused &&
+            Number.isSafeInteger(awaiting) && awaiting >= 0 && Number.isSafeInteger(reused + awaiting) &&
+            (documentPhase === 'SOURCE_GAPS' || awaiting === 0)) {
+          details.push(['보관 원본 재사용',num(reused)+'건'],['사례 반영',num(projected)+'건']);
+          if (awaiting) details.push(['원본 확보 대기',num(awaiting)+'건']);
         }
         machine.push(facts(details));
       }
