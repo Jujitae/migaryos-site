@@ -406,9 +406,12 @@
   }
   function renderCharts() {
     const chart=current.chart, children=[];
-    children.push(note('차트 상태: '+label(chart.status)+(chart.observed_at?' · 관측 '+time(chart.observed_at):'')));
+    const summary = ['차트 상태: '+label(chart.status)];
+    if (chart.observed_at) summary.push('관측 '+time(chart.observed_at));
+    const gaps = new Set(), issuanceHolds = new Set();
     const unlinkedStatuses = [];
     for (const asset of chart.asset_statuses || []) {
+      if (asset.status === 'COVERAGE_GAPS' && asset.symbol) gaps.add(asset.symbol);
       const source = asset.source;
       if (!source) {
         const status = chartSourceLabel(asset.status);
@@ -421,7 +424,10 @@
       const held = hold?.reason === 'SOURCE_CUTOFF_REGRESSION' && hold.last_verified_data_as_of;
       let title = asset.symbol + ' · ' + chartSourceLabel(asset.status);
       if (retreated) title += ' · 확정봉 시각 후퇴';
-      if (held) title += ' · 신규 예측 등록 보류';
+      if (held) {
+        title += ' · 신규 예측 등록 보류';
+        if (asset.symbol) issuanceHolds.add(asset.symbol);
+      }
       const status = detail('chart-source-' + asset.symbol, title);
       const daily = isYahooDailySource(source);
       const clocks = [['WIE 자료 확인', time(source.observed_at)]];
@@ -435,6 +441,9 @@
         el('code', '원본 캡처 SHA-256 ' + source.sha256, 'digest'));
       children.push(status);
     }
+    if (gaps.size) summary.push('자료 공백 '+num(gaps.size)+'개 자산');
+    if (issuanceHolds.size) summary.push('신규 예측 등록 보류 '+num(issuanceHolds.size)+'개 자산');
+    children.unshift(note(summary.join(' · ')));
     if (unlinkedStatuses.length) children.push(facts(unlinkedStatuses));
     const coverage = chart.forecast_coverage;
     if (coverage) children.push(facts([
