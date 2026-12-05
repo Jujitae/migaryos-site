@@ -18899,11 +18899,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-05T06:57:18.725168Z",
+  "generated_at": "2026-12-05T07:02:19.119947Z",
   "integrity": {
     "ledger_sha256": "f82186169f5fb91d1e1b29a22dced9b34ea3520e45172f7eae7438148f72fca9",
     "reasons": [],
-    "snapshot_sha256": "546b2a919a71a8335e5fdb0715c16f00e6ed2a02814421890fb43e30717912b8",
+    "snapshot_sha256": "e837e80d0dacb232c0baecd9714b0bf3e7a90425f844058103bb20bdaa7cd7d4",
     "status": "VERIFIED"
   },
   "learning": {
@@ -19007,16 +19007,16 @@
   "observed_at": "2026-12-05T06:12:51.768355Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-05T06:45:50.755619Z",
+      "checked_at": "2026-12-05T07:00:48.585909Z",
       "checkpoint_status": "STALE_CHECKPOINT",
-      "data_observed_at": "2026-12-05T06:15:00Z",
-      "last_confirmed_cycle_finished_at": "2026-12-05T06:33:39.864427Z",
+      "data_observed_at": "2026-12-05T06:45:00Z",
+      "last_confirmed_cycle_finished_at": "2026-12-05T06:53:45.689222Z",
       "missing_archive_count": 0,
-      "provider_tail_at": "2026-12-05T06:15:00Z",
+      "provider_tail_at": "2026-12-05T06:45:00Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-05T06:45:50.943202Z",
+    "finished_at": null,
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -19026,17 +19026,17 @@
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": 0,
-        "finished_at": "2026-12-05T06:12:52.110789Z",
-        "next_due_at": "2026-12-05T07:00:00Z",
-        "started_at": "2026-12-05T06:00:49.182434Z",
-        "status": "SOURCE_GAPS"
+        "exit_code": null,
+        "finished_at": null,
+        "next_due_at": null,
+        "started_at": "2026-12-05T07:00:48.750762Z",
+        "status": "RUNNING"
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2026-12-05T06:45:50.941202Z",
-        "next_due_at": "2026-12-05T07:00:00Z",
-        "started_at": "2026-12-05T06:45:49.988318Z",
+        "finished_at": "2026-12-05T07:00:48.746756Z",
+        "next_due_at": "2026-12-05T07:15:00Z",
+        "started_at": "2026-12-05T07:00:48.008130Z",
         "status": "SUCCESS"
       },
       "gate": {
@@ -19049,9 +19049,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-05T06:45:49.982313Z",
-    "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-05T06:45:50.943202Z"
+    "started_at": "2026-12-05T07:00:48.002524Z",
+    "status": "RUNNING",
+    "updated_at": "2026-12-05T07:00:48.989903Z"
   },
   "predictions": [
     {
