@@ -380,7 +380,8 @@ function forecastRecords(ctx, raw, card, prefix, analyses) {
     sealed: raw.sealed !== false, symbol, promoted_from: card.forecast_id || null, outcome_observed_at: outcome ? raw.resolved_at || null : null});
   if (source) record(ctx, {id: 'source-' + pid, type: 'source', record_id: pid, title: title + ' 출처',
     summary: '이 예측이 인용한 공개 출처입니다.', content: source.url, status: 'PUBLIC_SOURCE',
-    as_of: source.observed_at || issuedAt || ctx.asOf, source_refs: [source], href: card.href || raw.href});
+    as_of: source.observed_at || issuedAt || ctx.asOf, observed_at: source.observed_at,
+    source_refs: [source], href: card.href || raw.href});
   if (outcome) {
     const resolvedAt = raw.resolved_at || ctx.asOf, closed = RESOLVED_OUTCOMES.has(outcome);
     record(ctx, {id: 'outcome-' + pid, type: 'outcome', record_id: pid, title: title + ' · 결과 기록',
