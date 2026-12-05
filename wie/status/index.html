@@ -9303,6 +9303,20 @@
 <p>출처 · <a href="https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=commerce-department&amp;conditions%5Bpublication_date%5D%5Bgte%5D=2026-09-11&amp;conditions%5Bpublication_date%5D%5Blte%5D=2026-12-03&amp;per_page=1000&amp;page=1&amp;order=oldest">상무부 공고 색인</a> · <a href="https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=industry-and-security-bureau&amp;conditions%5Bpublication_date%5D%5Bgte%5D=2026-09-11&amp;conditions%5Bpublication_date%5D%5Blte%5D=2026-12-03&amp;per_page=1000&amp;page=1&amp;order=oldest">산업안보국 공고 색인</a> · <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/">미 인사관리처 공휴일표</a> · <a href="https://www.govinfo.gov/content/pkg/CFR-2025-title1-vol1/xhtml/CFR-2025-title1-vol1.html">연방관보 발행 규정 §5.6</a></p>
 <p>사전 등록 원본 SHA-256 <code>1c71a68471c142dd273de4412bc894d025d4b0f39b9430adf40e4846a54a26cf</code></p>
 </details></section>
+<section class="section" aria-label="미국 국채 경매 예측"><details id="treasury-allocation-20261205"><summary>미국 국채 12월 경매 두 건의 낙찰 비중 예측</summary>
+<p>미 재무부 3년물과 10년물 경매에서 1차 딜러·직접 입찰자·간접 입찰자가 각각 경쟁입찰 낙찰액의 몇 퍼센트를 받을지 세 방법으로 예측했습니다. 2026년 12월 5일에 고정한 값입니다.</p>
+<div style="overflow-x:auto"><table><caption>경쟁입찰 마감은 한국 시각, 비중은 소수 둘째 자리까지 표시</caption><thead><tr><th scope="col">만기</th><th scope="col">CUSIP</th><th scope="col">마감</th><th scope="col">추정 방법</th><th scope="col">1차 딜러</th><th scope="col">직접 입찰자</th><th scope="col">간접 입찰자</th></tr></thead><tbody>
+<tr><td>3년물</td><td>91282CSB8</td><td>12월 08일 03시</td><td>직전 경매</td><td>9.48%</td><td>35.04%</td><td>55.48%</td></tr>
+<tr><td>3년물</td><td>91282CSB8</td><td>12월 08일 03시</td><td>직전 6회 평균</td><td>10.98%</td><td>27.24%</td><td>61.78%</td></tr>
+<tr><td>3년물</td><td>91282CSB8</td><td>12월 08일 03시</td><td>입찰액 × 낙찰률</td><td>10.82%</td><td>33.56%</td><td>55.62%</td></tr>
+<tr><td>10년물</td><td>91282CRX1</td><td>12월 09일 03시</td><td>직전 경매</td><td>9.77%</td><td>29.00%</td><td>61.23%</td></tr>
+<tr><td>10년물</td><td>91282CRX1</td><td>12월 09일 03시</td><td>직전 6회 평균</td><td>7.08%</td><td>16.72%</td><td>76.20%</td></tr>
+<tr><td>10년물</td><td>91282CRX1</td><td>12월 09일 03시</td><td>입찰액 × 낙찰률</td><td>8.05%</td><td>24.95%</td><td>67.01%</td></tr>
+</tbody></table></div>
+<p>같은 만기의 직전 경매 비중과 직전 여섯 경매 비중의 단순 평균을 기준으로 삼습니다. 세 번째 방법은 직전 입찰액에 여섯 경매의 유형별 낙찰률(낙찰액 합계 ÷ 입찰액 합계)을 곱한 뒤 세 유형의 비중 합계를 100%로 맞춥니다.</p>
+<p>각 경매가 끝나면 재무부가 공표한 세 유형의 경쟁입찰 낙찰액 합계로 각 유형의 낙찰액을 나눕니다. 주 지표는 1차 딜러 비중의 평균 절대오차(%p), 보조 지표는 세 유형의 평균 절대오차(%p)입니다. 경매마다 같은 가중치를 주며, 결과가 없으면 미판정으로 남깁니다.</p>
+<p><a href="/wie/research/treasury-auctions-20261205.json">예측 등록 원문(JSON, 반올림 전 비중·입력 날짜)</a> · <a href="https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/">미국 재무부 Fiscal Data 경매 자료</a></p>
+<p>등록문 SHA-256 <code>ca7be7e17a39f3da9a1bdd4d843620036ec55ae31bfc89e06ae6feb5f9bd0878</code></p></details></section>
 <section class="section" aria-labelledby="sec-revenue-audit-20261205"><h2 id="sec-revenue-audit-20261205">분기 매출 예측은 과거 빈도보다 정확했나요?</h2>
 <p>2026년 12월 5일 13:10 KST 기준, SEC 공시로 판정한 10건에서 두 방법의 브라이어 점수는 모두 <strong>0.248613</strong>이었습니다. 등록한 47개 기업 중 37곳은 결과를 기다리고 있었습니다.</p>
 <details id="planet-direction-20261205"><summary>Planet Labs 분기 매출 예측의 비교 기준</summary>
