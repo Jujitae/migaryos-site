@@ -535,13 +535,23 @@
   function renderMarket() {
     const context=current.market_context;
     if(!context?.series?.length){replace('market-context',[note('검증된 경제 지표가 아직 공개되지 않았습니다.')]);return;}
-    const children=[note('자료 확인 '+time(context.observed_at)+' · 관측값만 표시')];
-    for(const row of context.series){const d=detail('macro-'+row.id,row.label+' · '+num(row.value)+' '+row.units);
-      d.append(facts([['지표 관측일',row.data_date||'미확인'],['자료 상태',label(row.status)],
-        ['30일 기준 변화',num(row.change_30d)],['30일 기준 비교 관측일',row.change_30d_base_date||'미확인'],
-        ['전년 대비 변화율',row.change_yoy_percent==null?'미확인':num(row.change_yoy_percent)+'%'],
-        ['전년 대비 비교 관측일',row.change_yoy_base_date||'미확인']]),sourceLink(row.source||{url:row.source_url}));
-      if(row.raw_sha256)d.append(el('code','출처 보관본 SHA-256 '+row.raw_sha256,'digest'));children.push(d);}
+    const children=[note('경제 지표 확인 '+time(context.observed_at))];
+    for(const row of context.series){
+      const restricted=row.status==='RIGHTS_RESTRICTED';
+      const units=typeof row.units==='string'&&row.units.trim() ? ' '+row.units.trim() : '';
+      const summary=restricted ? '지표값 공개 제한'
+        : Number.isFinite(row.value) ? num(row.value)+units : '지표값 미확인';
+      const card=detail('macro-'+row.id,row.label+' · '+summary);
+      if(!restricted){
+        card.append(facts([['지표 관측일',row.data_date||'미확인'],['자료 상태',label(row.status)],
+          ['30일 기준 변화',num(row.change_30d)],['30일 기준 비교 관측일',row.change_30d_base_date||'미확인'],
+          ['전년 대비 변화율',Number.isFinite(row.change_yoy_percent)?num(row.change_yoy_percent)+'%':'미확인'],
+          ['전년 대비 비교 관측일',row.change_yoy_base_date||'미확인']]));
+      }
+      card.append(sourceLink(row.source||{url:row.source_url}));
+      if(row.raw_sha256)card.append(el('code','출처 보관본 SHA-256 '+row.raw_sha256,'digest'));
+      children.push(card);
+    }
     replace('market-context',children);
   }
   function hashDetail(hash) {
