@@ -10872,7 +10872,7 @@ window.WIE_SOURCE_RIGHTS={
   "schema": "migaryos.first-coverage-manifest/1",
   "snapshot_sha256": "6f7cc527c4a2f95439cfa9e961f2eac0dfeafbcf8ff30213edaa3a4e0088ea8f"
 }
-;</script><script defer src="/wie/assets/live.js?v=61012a01e0df"></script><link rel="stylesheet" href="/wie/assets/workspace_shell.css?v=2d6a880745a8"><script defer src="/wie/assets/world_search.js?v=276a91fe88f8"></script><script defer src="/wie/assets/world_workspace.js?v=c2f355a9d54a"></script><script type="module" src="/wie/assets/world_chat.js?v=5e623aa0c9ff"></script><style>
+;</script><script defer src="/wie/assets/live.js?v=d7912e5b5435"></script><link rel="stylesheet" href="/wie/assets/workspace_shell.css?v=2d6a880745a8"><script defer src="/wie/assets/world_search.js?v=276a91fe88f8"></script><script defer src="/wie/assets/world_workspace.js?v=c2f355a9d54a"></script><script type="module" src="/wie/assets/world_chat.js?v=5e623aa0c9ff"></script><style>
 #world-navigation-search{position:fixed;top:62px;right:24px;width:350px;z-index:91;padding:8px 10px;border:1px solid #2b3c4e;border-radius:2px}
 #world-navigation-search input{font-size:12px}#world-navigation-search .search-popup{right:0;left:auto}
 #panel{top:154px;width:min(480px,calc(100vw - 32px));padding:16px;max-height:calc(100dvh - 225px);border-radius:2px;background:#0e1722;font-size:13px}
@@ -11684,7 +11684,7 @@ const QUERIES = [
   {k:['닫힌','루프','closed','loop'],
    a:()=> `확인된 닫힌 루프는 ${B(N(LIVE.closedLoops))}건입니다. 기존 예측 장부의 기록이며 새 학습 기능의 성과를 뜻하지 않습니다.`,src:'interpretation.closed_loop_count()'},
   {k:['판정','기한','언제','resolve','next'],
-   a:()=> `기존 미확정 예측 장부에 기록된 기한은 ${B(LIVE.nextDeadline || '없음')}입니다. 과거 날짜면 기한이 지난 미확정 기록입니다. 새로운 자동 예측의 대기 사유는 학습·실행 현황을 확인하세요.`,src:'미확정 예측 장부'},
+   a:()=> `공개 목록에서 결과가 표시되지 않은 예측의 가장 이른 기한은 ${B(LIVE.nextDeadline || '확인되지 않음')}입니다. 해당 예측의 실제 판정 여부는 공개 목록만으로 확인할 수 없습니다.`,src:'공개 예측 목록'},
   {k:['예측','봉인','prediction','sealed'],
    a:()=> `기존 예측 ${B(N(LIVE.predictions.length))}건 중 봉인된 예측은 ${B(N(LIVE.sealed))}건입니다.\n`+LIVE.predictions.map(p=>'· '+p.label).join('\n'),src:'prediction · anchor_status()'},
   {k:['mention','관측','원장','수집','ledger'],
@@ -12010,7 +12010,8 @@ function applyPublicSnapshot(snapshot){
   Object.assign(LIVE,{measuredAt:DATA.measuredAt,mentions:METRICS.mentions,sealed:METRICS.sealed,
     chain:verified?'OK':'FAIL',closedLoops:METRICS.closedLoops,
     openSealed:snapshot.predictions.filter(p=>p.sealed&&!p.outcome).length,
-    nextDeadline:snapshot.predictions.filter(p=>!p.outcome).map(p=>p.expires_at).sort()[0]||'미확정'});
+    nextDeadline:snapshot.predictions.filter(p=>!p.outcome).map(p=>p.expires_at)
+      .filter(value=>Number.isFinite(Date.parse(value))).sort((a,b)=>Date.parse(a)-Date.parse(b))[0]||null});
   DATA.groups.forEach(g=>{
     g.children=snapshot.universe.nodes.filter(n=>n.group===g.id).map(n=>({label:n.label,status:n.status,
       sealed:n.sealed||false,nodeId:typeof n.id==='string'?n.id:undefined,storyId:n.record_kind==='diary'?'diary-'+n.record_id:

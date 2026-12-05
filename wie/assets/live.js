@@ -18,6 +18,7 @@
     OBSERVED_GAIN:'비교 표본에서 개선 관측', NO_OBSERVED_GAIN:'비교 표본에서 개선 미관측',
     FITTED:'학습 반영', VERIFIED:'기록 대조 통과', STALE:'오래된 기록', FRESH:'최근 관측', SOURCE_UNAVAILABLE:'자료 확인 실패'};
   const label = value => LABELS[value] || value || '미확정';
+  const outcomeLabel = value => value ? label(value) : '공개 결과 없음';
   const YAHOO_DAILY_CUTOFF_LABEL = 'WIE 일봉 판독 기준 시각';
   const YAHOO_DAILY_CUTOFF_NOTE = 'WIE는 Yahoo 일봉을 해당 봉 날짜의 다음 UTC 자정부터 판독합니다.';
   function isYahooDailySource(source) {
@@ -122,7 +123,7 @@
     const times = [{label:'등록 시각',value:time(p.issued_at)},{label:'결과 기한',value:time(p.expires_at)},
       {label:'WIE 자료 확인 시각',value:time(p.source?.observed_at)},
       {label:'자료 관측일',value:p.source?.data_date||'미확인'}];
-    const sections = [{title:'무엇을 예상하나요?',body:`등록 확률 ${percent(p.probability)} · 현재 결과 ${label(raw.outcome)}`},
+    const sections = [{title:'무엇을 예상하나요?',body:`등록 확률 ${percent(p.probability)} · 현재 결과 ${outcomeLabel(raw.outcome)}`},
       {title:'왜 이 예측을 살피나요?',body:p.rationale},{title:'어떤 방법으로 판단하나요?',body:p.method}];
     const counterevidence = predictionCounterevidence(p);
     if (counterevidence.length) sections.push({title:'반대 근거',body:counterevidence.join(' ')});
@@ -138,7 +139,7 @@
       const filing = filingUrl(ref);
       if(filing)sources.push({label:'SEC 판정 공시 열기',url:filing});
     }
-    return {id:prefix+p.id,star_label:p.title+' · '+p.id,title:p.title,kind:'예측 기록 '+raw.id+' · '+label(raw.outcome),
+    return {id:prefix+p.id,star_label:p.title+' · '+p.id,title:p.title,kind:'예측 기록 '+raw.id+' · '+outcomeLabel(raw.outcome),
       summary:p.statement || '기존 원장에 등록된 예측의 공개 요약입니다. 원문은 이 화면에 공개하지 않습니다.',
       times,sections,sources,node_labels:[raw.id]};
   }
@@ -352,11 +353,16 @@
   function renderPredictions() {
     const cards=new Map([...current.topics,...(current.canonical_chart||[])].map(p=>[p.id,p]));
     const filter=byId('prediction-filter')?.value||'all';
+    const coverage = byId('prediction-coverage');
+    if (coverage) {
+      const visible = current.predictions.filter(p => p.outcome).length;
+      coverage.textContent = `목록 ${num(current.predictions.length)}건 중 개별 결과 공개 ${num(visible)}건`;
+    }
     const predictions=current.predictions.filter(p=>filter==='all'||(filter==='pending'?!p.outcome:!!p.outcome));
     const nodes=predictions.length?[...predictions].reverse().map(raw=>{
-      const p=cards.get(raw.id)||raw, n=detail('prediction-'+p.id,p.title+' · '+p.id+' · '+label(raw.outcome));
+      const p=cards.get(raw.id)||raw, n=detail('prediction-'+p.id,p.title+' · '+p.id+' · '+outcomeLabel(raw.outcome));
       if(p.statement)n.append(el('p',p.statement));
-      n.append(facts([['등록 확률',percent(p.probability)],['등록 시각',time(p.issued_at)],['결과 기한',time(p.expires_at)],['결과',label(raw.outcome)],['결과 기록 시각',time(raw.resolved_at)],['WIE 자료 확인',time(p.source?.observed_at)],['자료 관측일',p.source?.data_date||'미확인'],['자료 발표일',p.source?.publication_date||'미확인']]),el('h3','이 예측을 살피는 이유'),el('p',p.rationale),el('h3','판단 방법'),el('p',p.method));
+      n.append(facts([['등록 확률',percent(p.probability)],['등록 시각',time(p.issued_at)],['결과 기한',time(p.expires_at)],['결과',outcomeLabel(raw.outcome)],['결과 기록 시각',time(raw.resolved_at)],['WIE 자료 확인',time(p.source?.observed_at)],['자료 관측일',p.source?.data_date||'미확인'],['자료 발표일',p.source?.publication_date||'미확인']]),el('h3','이 예측을 살피는 이유'),el('p',p.rationale),el('h3','판단 방법'),el('p',p.method));
       n.append(p.source?.url || !raw.source_directory_url
         ? sourceLink(p.source,'예측 등록 출처 열기')
         : sourceLink({url:raw.source_directory_url},'공식 기관 자료 찾기'));
@@ -527,7 +533,7 @@
       children.push(d);
     }
     for(const p of chart.forecasts || []){
-      const d=detail('prediction-'+p.id,p.title+' · '+label(p.outcome));d.append(el('p',p.statement),facts([['모의 확률',percent(p.probability)],['발행 시각',time(p.issued_at)],['기한',time(p.expires_at)]]),el('p',p.rationale),el('p',p.method),sourceInfo(p.source),sourceLink(p.source));children.push(d);
+      const d=detail('prediction-'+p.id,p.title+' · '+outcomeLabel(p.outcome));d.append(el('p',p.statement),facts([['모의 확률',percent(p.probability)],['발행 시각',time(p.issued_at)],['기한',time(p.expires_at)]]),el('p',p.rationale),el('p',p.method),sourceInfo(p.source),sourceLink(p.source));children.push(d);
     }
     if(!chart.analyses?.length&&!chart.forecasts?.length)children.push(note('공개 가능한 검증된 차트 결과가 아직 없습니다.'));
     replace('chart-list',children);
