@@ -18955,11 +18955,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-06T18:12:18.878683Z",
+  "generated_at": "2026-12-06T18:17:19.327044Z",
   "integrity": {
     "ledger_sha256": "ca19bab678380ad67bfa792fc0f147c4327508d547ef1991ea3615bbc841bbbb",
     "reasons": [],
-    "snapshot_sha256": "d772cc662517b8e9522a8a0dc1440263be76fc92d3d9f6ea007bbcaa9740ecb1",
+    "snapshot_sha256": "977b6bacad536425cf3c183f6c1aa373aa0d5ba3d4969809181667fe5bd575dc",
     "status": "VERIFIED"
   },
   "learning": {
@@ -19063,13 +19063,16 @@
   "observed_at": "2026-12-06T18:11:22.261414Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-06T18:00:48.797436Z",
-      "checkpoint_status": "RECENT_CHECKPOINT",
+      "checked_at": "2026-12-06T18:15:47.753460Z",
+      "checkpoint_status": "STALE_CHECKPOINT",
       "data_observed_at": "2026-12-06T17:45:00Z",
+      "last_confirmed_cycle_finished_at": "2026-12-06T18:00:45.539649Z",
+      "missing_archive_count": 0,
+      "provider_tail_at": "2026-12-06T17:45:00Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-06T18:11:22.589062Z",
+    "finished_at": "2026-12-06T18:15:48.133645Z",
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -19087,9 +19090,9 @@
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2026-12-06T18:00:48.828647Z",
-        "next_due_at": "2026-12-06T18:15:00Z",
-        "started_at": "2026-12-06T18:00:48.028144Z",
+        "finished_at": "2026-12-06T18:15:48.130644Z",
+        "next_due_at": "2026-12-06T18:30:00Z",
+        "started_at": "2026-12-06T18:15:47.068800Z",
         "status": "SUCCESS"
       },
       "gate": {
@@ -19102,9 +19105,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-06T18:00:48.024124Z",
+    "started_at": "2026-12-06T18:15:47.063293Z",
     "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-06T18:11:22.589062Z"
+    "updated_at": "2026-12-06T18:15:48.133645Z"
   },
   "predictions": [
     {
