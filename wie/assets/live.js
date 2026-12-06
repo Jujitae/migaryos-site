@@ -150,6 +150,7 @@
   let current = valid(window.WIE_INITIAL) ? window.WIE_INITIAL : null;
   let connection = 'embedded', busy = false, version = '';
   let handledHash = null;
+  let snapshotUrl;
   const el = (tag,text,cls) => {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const byId = id => document.getElementById(id);
   function replace(id,children) {const n=byId(id);if(n)n.replaceChildren(...children);}
@@ -342,7 +343,15 @@
     if(current.run?.receipt_sha256)machine.push(el('code','실행 영수증 SHA-256 '+current.run.receipt_sha256,'digest'));
     if(current.integrity.ledger_sha256)machine.push(el('code','예측 원장 SHA-256 '+current.integrity.ledger_sha256,'digest'));
     replace('machine-content',machine);
-    byId('snapshot-link').href=PRIMARY;
+    const link = byId('snapshot-link');
+    if (link) {
+      const previousUrl = snapshotUrl;
+      const snapshot = new Blob([JSON.stringify(current)], {type: 'application/json'});
+      snapshotUrl = URL.createObjectURL(snapshot);
+      link.href = snapshotUrl;
+      link.textContent = '화면에 표시된 JSON 열기';
+      if (previousUrl) URL.revokeObjectURL(previousUrl);
+    }
     for(const id of open){const n=byId(id);if(n?.tagName==='DETAILS')n.open=true;}
     if(keepHashVisible){
       const target=hashDetail(handledHash);
@@ -579,7 +588,7 @@
     target.scrollIntoView({block:'start'});
   }
   async function fetchSnapshot(url) {
-    const response=await fetch(url+'?refresh='+Math.floor(Date.now()/60000),{cache: 'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+    const response=await fetch(url+'?refresh='+Math.floor(Date.now()/60000),{cache: 'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw new Error('transport');const data=await response.json();if(!valid(data))throw new Error('schema');return data;
   }
   function accept(data,source) {
