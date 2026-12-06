@@ -251,6 +251,17 @@
       note('수집 자료와 판단 후보는 확정된 사건이 아닙니다. 새 확정 결과가 0건이면 그날의 결과 학습도 주장하지 않습니다.'),el('code','일기 증거 SHA-256 '+d.sha256,'digest'));return n;}):[note('공개할 수 있는 검증된 일기가 없습니다.')]);
     renderPredictions();renderCharts();renderMarket();
     const machine=[facts([['영수증·원장 대조',label(current.integrity.status)],['최근 실행 상태',label(current.run?.status)],['실행 시작',time(current.run?.started_at)],['실행 종료',time(current.run?.finished_at)]])];
+    const portwatch=current.run?.phases?.new_prediction;
+    if(portwatch?.status==='STALE_OR_INCOMPLETE_HISTORY'&&current.integrity.status==='VERIFIED'){
+      const reasons={
+        SOURCE_TOO_OLD:'보류 · 원천 자료가 최신성 기준을 넘음',
+        HISTORY_MISSING:'보류 · 필요한 날짜의 자료가 빠짐',
+        SOURCE_TOO_OLD_AND_HISTORY_MISSING:'보류 · 원천 자료가 오래됐고 필요한 날짜도 빠짐'
+      };
+      const reason=portwatch.history_reason;
+      machine.push(facts([['호르무즈 통항 예측',
+        typeof reason==='string'&&Object.hasOwn(reasons,reason)?reasons[reason]:'보류 · 자료 기준 미충족']]));
+    }
     const inspection=current.run?.phases?.fr_inspection;
     if(inspection?.status==='CAPTURED'||inspection?.status==='SOURCE_UNAVAILABLE'){
       const observed=Date.parse(inspection.observed_at);
