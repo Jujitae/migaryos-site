@@ -1,0 +1,159 @@
+{
+  "arms": [
+    {
+      "check_source_age": true,
+      "deadline_days_after_target": 4,
+      "name": "reference"
+    },
+    {
+      "check_source_age": true,
+      "deadline_days_after_target": 15,
+      "name": "longer_deadline"
+    },
+    {
+      "check_source_age": false,
+      "deadline_days_after_target": 15,
+      "name": "complete_target_window"
+    }
+  ],
+  "close": "The target date must be fully elapsed in UTC. Deadlines are inclusive UTC instants.",
+  "custody": "Use complete source captures linked to existing terminal operating run receipts.",
+  "max_source_age_days": 2,
+  "port": "Strait of Hormuz",
+  "registered_at": "2026-12-06T03:53:15.821859+00:00",
+  "schema": "wie.portwatch-publication-study/1",
+  "slots": [
+    {
+      "reference_issue_day": "2026-12-08",
+      "window_end": "2026-12-15",
+      "window_start": "2026-12-09"
+    },
+    {
+      "reference_issue_day": "2026-12-15",
+      "window_end": "2026-12-22",
+      "window_start": "2026-12-16"
+    },
+    {
+      "reference_issue_day": "2026-12-22",
+      "window_end": "2026-12-29",
+      "window_start": "2026-12-23"
+    },
+    {
+      "reference_issue_day": "2026-12-29",
+      "window_end": "2027-01-05",
+      "window_start": "2026-12-30"
+    },
+    {
+      "reference_issue_day": "2027-01-05",
+      "window_end": "2027-01-12",
+      "window_start": "2027-01-06"
+    },
+    {
+      "reference_issue_day": "2027-01-12",
+      "window_end": "2027-01-19",
+      "window_start": "2027-01-13"
+    },
+    {
+      "reference_issue_day": "2027-01-19",
+      "window_end": "2027-01-26",
+      "window_start": "2027-01-20"
+    },
+    {
+      "reference_issue_day": "2027-01-26",
+      "window_end": "2027-02-02",
+      "window_start": "2027-01-27"
+    },
+    {
+      "reference_issue_day": "2027-02-02",
+      "window_end": "2027-02-09",
+      "window_start": "2027-02-03"
+    },
+    {
+      "reference_issue_day": "2027-02-09",
+      "window_end": "2027-02-16",
+      "window_start": "2027-02-10"
+    },
+    {
+      "reference_issue_day": "2027-02-16",
+      "window_end": "2027-02-23",
+      "window_start": "2027-02-17"
+    },
+    {
+      "reference_issue_day": "2027-02-23",
+      "window_end": "2027-03-02",
+      "window_start": "2027-02-24"
+    },
+    {
+      "reference_issue_day": "2027-03-02",
+      "window_end": "2027-03-09",
+      "window_start": "2027-03-03"
+    },
+    {
+      "reference_issue_day": "2027-03-09",
+      "window_end": "2027-03-16",
+      "window_start": "2027-03-10"
+    },
+    {
+      "reference_issue_day": "2027-03-16",
+      "window_end": "2027-03-23",
+      "window_start": "2027-03-17"
+    },
+    {
+      "reference_issue_day": "2027-03-23",
+      "window_end": "2027-03-30",
+      "window_start": "2027-03-24"
+    },
+    {
+      "reference_issue_day": "2027-03-30",
+      "window_end": "2027-04-06",
+      "window_start": "2027-03-31"
+    },
+    {
+      "reference_issue_day": "2027-04-06",
+      "window_end": "2027-04-13",
+      "window_start": "2027-04-07"
+    },
+    {
+      "reference_issue_day": "2027-04-13",
+      "window_end": "2027-04-20",
+      "window_start": "2027-04-14"
+    },
+    {
+      "reference_issue_day": "2027-04-20",
+      "window_end": "2027-04-27",
+      "window_start": "2027-04-21"
+    },
+    {
+      "reference_issue_day": "2027-04-27",
+      "window_end": "2027-05-04",
+      "window_start": "2027-04-28"
+    },
+    {
+      "reference_issue_day": "2027-05-04",
+      "window_end": "2027-05-11",
+      "window_start": "2027-05-05"
+    },
+    {
+      "reference_issue_day": "2027-05-11",
+      "window_end": "2027-05-18",
+      "window_start": "2027-05-12"
+    },
+    {
+      "reference_issue_day": "2027-05-18",
+      "window_end": "2027-05-25",
+      "window_start": "2027-05-19"
+    },
+    {
+      "reference_issue_day": "2027-05-25",
+      "window_end": "2027-06-01",
+      "window_start": "2027-05-26"
+    },
+    {
+      "reference_issue_day": "2027-06-01",
+      "window_end": "2027-06-08",
+      "window_start": "2027-06-02"
+    }
+  ],
+  "source": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query",
+  "study_scope": "Availability of a seven-day observation window; no forecast or label is issued."
+}
