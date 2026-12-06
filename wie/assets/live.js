@@ -150,7 +150,6 @@
   let current = valid(window.WIE_INITIAL) ? window.WIE_INITIAL : null;
   let connection = 'embedded', busy = false, version = '';
   let handledHash = null;
-  let snapshotUrl;
   const el = (tag,text,cls) => {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const byId = id => document.getElementById(id);
   function replace(id,children) {const n=byId(id);if(n)n.replaceChildren(...children);}
@@ -254,9 +253,12 @@
     const machine=[facts([['영수증·원장 대조',label(current.integrity.status)],['최근 실행 상태',label(current.run?.status)],['실행 시작',time(current.run?.started_at)],['실행 종료',time(current.run?.finished_at)]])];
     const inspection=current.run?.phases?.fr_inspection;
     if(inspection?.status==='CAPTURED'||inspection?.status==='SOURCE_UNAVAILABLE'){
-      const details=[['연방관보 공개열람',inspection.status==='CAPTURED'?'목록 확인 완료':'목록 확인 실패']];
       const observed=Date.parse(inspection.observed_at);
-      if(Date.parse(current.run.started_at)<=observed&&observed<=Date.parse(current.run.finished_at)){
+      const inRun=Date.parse(current.run.started_at)<=observed&&observed<=Date.parse(current.run.finished_at);
+      const providerUnavailable=inRun&&inspection.availability_reason==='PROVIDER_REPORTED_UNAVAILABLE';
+      const status=inspection.status==='CAPTURED'?'목록 확인 완료':providerUnavailable?'공급자가 목록 제공 중단을 알림':'목록 확인 실패';
+      const details=[['연방관보 공개열람',status]];
+      if(inRun){
         details.push(['공개열람 목록 확인 시각',time(inspection.observed_at)]);
       }
       machine.push(facts(details));
@@ -343,15 +345,7 @@
     if(current.run?.receipt_sha256)machine.push(el('code','실행 영수증 SHA-256 '+current.run.receipt_sha256,'digest'));
     if(current.integrity.ledger_sha256)machine.push(el('code','예측 원장 SHA-256 '+current.integrity.ledger_sha256,'digest'));
     replace('machine-content',machine);
-    const link = byId('snapshot-link');
-    if (link) {
-      const previousUrl = snapshotUrl;
-      const snapshot = new Blob([JSON.stringify(current)], {type: 'application/json'});
-      snapshotUrl = URL.createObjectURL(snapshot);
-      link.href = snapshotUrl;
-      link.textContent = '화면에 표시된 JSON 열기';
-      if (previousUrl) URL.revokeObjectURL(previousUrl);
-    }
+    byId('snapshot-link').href=PRIMARY;
     for(const id of open){const n=byId(id);if(n?.tagName==='DETAILS')n.open=true;}
     if(keepHashVisible){
       const target=hashDetail(handledHash);
@@ -588,7 +582,7 @@
     target.scrollIntoView({block:'start'});
   }
   async function fetchSnapshot(url) {
-    const response=await fetch(url+'?refresh='+Math.floor(Date.now()/60000),{cache: 'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+    const response=await fetch(url+'?refresh='+Math.floor(Date.now()/60000),{cache: 'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw new Error('transport');const data=await response.json();if(!valid(data))throw new Error('schema');return data;
   }
   function accept(data,source) {
