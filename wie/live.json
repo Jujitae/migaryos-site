@@ -17512,7 +17512,7 @@
   "counts": {
     "closed_loops": 83,
     "diaries": 92,
-    "mentions": 1282341,
+    "mentions": 1282550,
     "predictions": 183,
     "resolved": 126,
     "sealed": 181
@@ -18995,11 +18995,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-07T22:47:19.350883Z",
+  "generated_at": "2026-12-07T23:07:25.151214Z",
   "integrity": {
     "ledger_sha256": "ca19bab678380ad67bfa792fc0f147c4327508d547ef1991ea3615bbc841bbbb",
     "reasons": [],
-    "snapshot_sha256": "ee7f881b2426aa02671d8cf98b307ca8f31d4e2bb35d6048a1c6ad925fdb3db4",
+    "snapshot_sha256": "85643ffb985415d1c94ee687b0a2ad88e669a28d0ac83867f2bf833b37db0f96",
     "status": "VERIFIED"
   },
   "learning": {
@@ -19022,7 +19022,7 @@
     "training_count": 82
   },
   "market_context": {
-    "observed_at": "2026-12-07T17:03:51.340296Z",
+    "observed_at": "2026-12-07T23:06:52.216687Z",
     "series": [
       {
         "change_30d": null,
@@ -19030,11 +19030,11 @@
         "data_date": null,
         "id": "DGS10",
         "label": "DGS10",
-        "raw_sha256": "58706cefef53fa620298151664cf06a4b7a15e4c3f67408c0f436f67167dd9cd",
+        "raw_sha256": "0e8dc5f83ba45661f82e9722751a33a34bb43cdae8662c2dee6c7783579259f4",
         "source": {
           "kind": "official_public",
-          "observed_at": "2026-12-07T17:03:50.084591Z",
-          "sha256": "58706cefef53fa620298151664cf06a4b7a15e4c3f67408c0f436f67167dd9cd",
+          "observed_at": "2026-12-07T23:06:50.979041Z",
+          "sha256": "0e8dc5f83ba45661f82e9722751a33a34bb43cdae8662c2dee6c7783579259f4",
           "url": "https://fred.stlouisfed.org/series/DGS10"
         },
         "source_url": "https://fred.stlouisfed.org/series/DGS10",
@@ -19048,11 +19048,11 @@
         "data_date": null,
         "id": "DGS2",
         "label": "DGS2",
-        "raw_sha256": "135222e0aadd9b7824c0902421dd7ed000befdaf646f98668c68e6830f9765ec",
+        "raw_sha256": "60af885baabd97c84008ddd8bb68c1949cf6892716b89e38bd54d15907dda04e",
         "source": {
           "kind": "official_public",
-          "observed_at": "2026-12-07T17:03:50.418358Z",
-          "sha256": "135222e0aadd9b7824c0902421dd7ed000befdaf646f98668c68e6830f9765ec",
+          "observed_at": "2026-12-07T23:06:51.525467Z",
+          "sha256": "60af885baabd97c84008ddd8bb68c1949cf6892716b89e38bd54d15907dda04e",
           "url": "https://fred.stlouisfed.org/series/DGS2"
         },
         "source_url": "https://fred.stlouisfed.org/series/DGS2",
@@ -19069,7 +19069,7 @@
         "raw_sha256": "6f490c6e0667cef22dae9cf0f6946a2fa379a141874bb18f380b5ca8f1da2028",
         "source": {
           "kind": "official_public",
-          "observed_at": "2026-12-07T17:03:50.936582Z",
+          "observed_at": "2026-12-07T23:06:51.883294Z",
           "sha256": "6f490c6e0667cef22dae9cf0f6946a2fa379a141874bb18f380b5ca8f1da2028",
           "url": "https://fred.stlouisfed.org/series/M2SL"
         },
@@ -19087,7 +19087,7 @@
         "raw_sha256": "2deb13d6c6f6e11c0200f22bce5bc7b247217c0ac0c18624368c51b24366775f",
         "source": {
           "kind": "official_public",
-          "observed_at": "2026-12-07T17:03:51.339246Z",
+          "observed_at": "2026-12-07T23:06:52.216687Z",
           "sha256": "2deb13d6c6f6e11c0200f22bce5bc7b247217c0ac0c18624368c51b24366775f",
           "url": "https://fred.stlouisfed.org/series/WALCL"
         },
@@ -19103,36 +19103,36 @@
   "observed_at": "2026-12-07T22:21:00.544354Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-07T22:45:50.456631Z",
+      "checked_at": "2026-12-07T23:00:51.542995Z",
       "checkpoint_status": "STALE_CHECKPOINT",
-      "data_observed_at": "2026-12-07T22:15:00Z",
-      "last_confirmed_cycle_finished_at": "2026-12-07T22:26:32.246562Z",
+      "data_observed_at": "2026-12-07T22:30:00Z",
+      "last_confirmed_cycle_finished_at": "2026-12-07T22:46:54.482342Z",
       "missing_archive_count": 0,
-      "provider_tail_at": "2026-12-07T22:15:00Z",
+      "provider_tail_at": "2026-12-07T22:30:00Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-07T22:45:50.742409Z",
+    "finished_at": null,
     "jobs": {
       "anchor": {
         "exit_code": 0,
-        "finished_at": "2026-12-07T20:00:49.446269Z",
-        "next_due_at": "2026-12-07T23:00:00Z",
-        "started_at": "2026-12-07T20:00:49.094048Z",
+        "finished_at": "2026-12-07T23:01:10.556656Z",
+        "next_due_at": "2026-12-08T02:00:00Z",
+        "started_at": "2026-12-07T23:00:52.227036Z",
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": 0,
-        "finished_at": "2026-12-07T22:21:00.824150Z",
-        "next_due_at": "2026-12-07T23:00:00Z",
-        "started_at": "2026-12-07T22:00:53.178386Z",
-        "status": "SOURCE_GAPS"
+        "exit_code": null,
+        "finished_at": null,
+        "next_due_at": null,
+        "started_at": "2026-12-07T23:01:10.558724Z",
+        "status": "RUNNING"
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2026-12-07T22:45:50.738406Z",
-        "next_due_at": "2026-12-07T23:00:00Z",
-        "started_at": "2026-12-07T22:45:49.532157Z",
+        "finished_at": "2026-12-07T23:00:52.224958Z",
+        "next_due_at": "2026-12-07T23:15:00Z",
+        "started_at": "2026-12-07T23:00:50.374359Z",
         "status": "SUCCESS"
       },
       "gate": {
@@ -19145,9 +19145,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-07T22:45:49.522937Z",
-    "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-07T22:45:50.742409Z"
+    "started_at": "2026-12-07T23:00:50.335470Z",
+    "status": "RUNNING",
+    "updated_at": "2026-12-07T23:01:10.603431Z"
   },
   "predictions": [
     {
@@ -22175,8 +22175,8 @@
   "schema": "wie.public-live/1",
   "sections": {
     "analytics": {
-      "observed_at": "2026-12-07T22:46:25Z",
-      "sha256": "7edf48b56b97c72a22196d1d93e659cfc16a6ed70450e7d54b32e4862dabc02a"
+      "observed_at": "2026-12-07T23:06:32Z",
+      "sha256": "06f317f85c98033864739b209f06886f7f608cabdd8b1f001599fb992f5373b7"
     },
     "canonical_chart": "VERIFIED",
     "chart": "VERIFIED",
