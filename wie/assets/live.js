@@ -143,7 +143,7 @@
       summary:p.statement || '기존 원장에 등록된 예측의 공개 요약입니다. 원문은 이 화면에 공개하지 않습니다.',
       times,sections,sources,node_labels:[raw.id]};
   }
-  const api = {valid,freshness,stories,time,label,PRIMARY};
+  const api = {valid,freshness,stories,time,label,safeSourceUrl,PRIMARY};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined') return;
   window.WIEPublic = api;
@@ -161,9 +161,17 @@
     const dl=el('dl',undefined,'detail-facts');
     for(const [key,value] of entries){const row=el('div');row.append(el('dt',key),el('dd',value));dl.append(row);}return dl;
   }
+  function safeSourceUrl(value) {
+    if (typeof value !== 'string' || !/^https:\/\//i.test(value)) return null;
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && url.hostname && !url.username && !url.password ? url.href : null;
+    } catch { return null; }
+  }
   function sourceLink(p, text='근거 출처 열기') {
-    if(!p?.url)return note('공개 출처 링크가 등록되지 않았습니다.');
-    const a=el('a',text.endsWith('↗')?text:text+' ↗');a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';
+    const url = safeSourceUrl(p?.url);
+    if(!url)return note('공개 출처 링크를 확인할 수 없습니다.');
+    const a=el('a',text.endsWith('↗')?text:text+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
     const citation=el('div',undefined,'source-citation');citation.append(a);
     if(p.attribution)citation.append(note(p.attribution));return citation;
   }
