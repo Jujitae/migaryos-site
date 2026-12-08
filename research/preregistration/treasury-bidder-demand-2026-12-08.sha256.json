@@ -1,0 +1,16 @@
+{
+  "schema": "wie.treasury-prospective-hash-commitment/1",
+  "scope": "10-Year nominal Treasury note auction, CUSIP 91282CRX1",
+  "auction_close_utc": "2026-12-08T18:00:00Z",
+  "forecast_sha256": "ca7be7e17a39f3da9a1bdd4d843620036ec55ae31bfc89e06ae6feb5f9bd0878",
+  "design_sha256": "391ad397fbefb2744d6605c7f1a522f8de53941a727fcd5154e4d55d875c6d5c",
+  "hash_algorithm": "SHA-256 over the exact UTF-8 file bytes",
+  "forecast_filename": "FORECAST.json",
+  "design_filename": "DESIGN.md",
+  "publication_scope": "Hash commitment only; forecast values are not disclosed here.",
+  "limits": [
+    "This public record attests only its GitHub publication time, not the earlier local file creation time.",
+    "The already-closed 3-Year case in FORECAST.json receives no pre-close timestamp claim from this record.",
+    "A hash commitment does not prove prediction quality, data rights for other sources, or WIE-007 acceptance."
+  ]
+}
