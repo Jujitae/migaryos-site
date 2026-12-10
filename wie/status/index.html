@@ -35686,7 +35686,8 @@
 <p><a href="/wie/research/treasury-auctions-20261205.json">예측 등록 원문(JSON, 반올림 전 비중·입력 날짜)</a> · <a href="https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/">미국 재무부 Fiscal Data 경매 자료</a></p>
 <p>등록문 SHA-256 <code>ca7be7e17a39f3da9a1bdd4d843620036ec55ae31bfc89e06ae6feb5f9bd0878</code></p></details></section>
 <section class="section" aria-labelledby="sec-revenue-audit-20261205"><h2 id="sec-revenue-audit-20261205">분기 매출 예측은 과거 빈도보다 정확했나요?</h2>
-<p>2026년 12월 5일 13:10 KST 기준, SEC 공시로 판정한 10건에서 두 방법의 브라이어 점수는 모두 <strong>0.248613</strong>이었습니다. 등록한 47개 기업 중 37곳은 결과를 기다리고 있었습니다.</p>
+<p>2026년 12월 10일 확인한 등록 예측 47건 중 SEC 공시로 확정된 12건의 브라이어 점수는 발행 확률과 발행 전 기업별 과거 빈도 기준선이 모두 <strong>0.226853</strong>입니다. 35건은 미확정입니다. 이 고정 사례에서 발행 확률의 기준선 대비 우위는 아직 없습니다.</p>
+<p>12월 5일 당시 확정된 10건의 두 점수는 모두 0.248613이었습니다. 새로 확정된 두 건을 같은 분모에 더해 위 점수를 계산했습니다.</p>
 <details id="sec-seasonal-20261205"><summary>SEC 분기 매출 34건의 계절 비교 확률</summary>
 <p>2026년 12월 5일, 관측창이 열리기 전인 기존 예측 34건의 비교 확률을 고정했습니다. 대상은 각 기업의 등록된 분기 매출이 해당 예측의 기준 매출 이상인지입니다. 최초 관측창은 12월 12일에 열립니다. 원래 예측을 발행한 뒤에 등록한 비교이며 해당 회계 분기는 이미 시작됐을 수 있습니다.</p>
 <p>발행 당시 사용한 최대 16개 분기에서, 과거 연도의 기준 분기와 같은 계절의 대상 분기를 짝지었습니다. 기준 분기 말은 매년 같은 날짜의 앞뒤 14일 이내, 대상 분기 말은 원래 관측창을 그 해로 옮긴 범위 안에 있어야 합니다. 양쪽이 각각 한 건이고 두 분기 말 간격이 원래 비교 분기 수의 60~120일 배수 범위일 때만 포함했습니다. 확률은 (유지·상승 횟수 + 1) ÷ (일치 연도 수 + 2)입니다. 6곳에서 비교쌍을 찾았고, 나머지 28곳에는 1/2을 적용했습니다.</p>
@@ -35700,9 +35701,9 @@
 <p>회사가 예고한 실적 발표일은 미국 현지 12월 10일입니다. 채점에는 원래 등록한 SEC 정기보고서의 분기 매출을 사용합니다. <a href="https://www.sec.gov/Archives/edgar/data/1836833/000119312526381874/pl-ex99_1.htm">Planet Labs의 당시 전망</a> · <a href="https://investors.planet.com/events-and-presentations/events/event-details/2026/Planet-Labs-PBC-Third-Quarter-of-Fiscal-2027-Earnings-Call/default.aspx">회사 발표 일정</a></p>
 <p>연구 등록문 SHA-256 <code>85985629aec32ccf908b891950049acac6ac63761fe160c8bc02613cbd863ea0</code></p></details>
 <details><summary>기준선 계산과 기업별 10-Q 공시 보기</summary>
-<p>10건 모두 2026년 7~9월 매출이 직전 분기 이상일지를 물었습니다. 6곳은 증가했고 1곳은 같았으며 3곳은 감소했습니다. 분기 종료 15~20일 전에 예측했습니다. 다른 분기와 주가 수익률은 이 비교의 범위 밖입니다.</p>
-<p>등록 때 각 기업의 과거 비교에서 매출이 기준 이상인 횟수에 1을 더하고 비교 횟수에 2를 더해 나눴습니다. 47건 모두 해당 확률 구간에서 학습에 쓸 확정 사례가 0건이어서 발행 확률은 이 기준선과 같았습니다. 해결된 10건에 고정 확률 50%를 적용한 점수는 <strong>0.250000</strong>입니다. 브라이어 점수는 발행 확률과 결과(충족 1, 미달 0) 차이의 제곱을 평균하며, 낮을수록 좋습니다.</p>
-<div style="overflow-x:auto" tabindex="0" role="region" aria-label="기업별 예측과 공시"><table><caption>확정된 10건의 발행 확률과 판정 근거</caption><thead><tr><th scope="col">기업·예측 번호</th><th scope="col">발행일(UTC)</th><th scope="col">발행 확률</th><th scope="col">과거 충족/비교 횟수</th><th scope="col">직전 분기 대비</th><th scope="col">근거</th></tr></thead><tbody>
+<p>기존 10건은 2026년 7~9월 매출을 물었고 6곳 증가·1곳 동일·3곳 감소였습니다. 이번 두 건은 각각 10월 종료 분기에 속하며 모두 증가했습니다. 전체 12건은 8곳 증가·1곳 동일·3곳 감소입니다. 예측 발행은 대상 분기 종료 15~26일 전이었습니다. 주가 수익률과 다른 기업·기간에 대한 성능은 이 비교로 검증되지 않습니다.</p>
+<p>등록 때 각 기업의 과거 비교에서 매출이 기준 이상인 횟수에 1을 더하고 비교 횟수에 2를 더해 나눴습니다. 47건 모두 해당 확률 구간에서 학습에 쓸 확정 사례가 0건이어서 발행 확률은 이 기준선과 같았습니다. 확정된 12건에 고정 확률 50%를 적용한 점수는 <strong>0.250000</strong>입니다. 브라이어 점수는 발행 확률과 결과(충족 1, 미달 0) 차이의 제곱을 평균하며, 낮을수록 좋습니다.</p>
+<div style="overflow-x:auto" tabindex="0" role="region" aria-label="기업별 예측과 공시"><table><caption>확정된 12건의 발행 확률과 판정 근거</caption><thead><tr><th scope="col">기업·예측 번호</th><th scope="col">발행일(UTC)</th><th scope="col">발행 확률</th><th scope="col">과거 충족/비교 횟수</th><th scope="col">직전 분기 대비</th><th scope="col">근거</th></tr></thead><tbody>
 <tr><th scope="row">ASP Isotopes Inc.<br><small>P-000017</small></th><td>2026-09-10</td><td>8/9</td><td>7/7</td><td>증가</td><td><a href="https://www.sec.gov/Archives/edgar/data/1921865/000119312526463698/aspi-20260930.htm">10-Q 공시</a></td></tr>
 <tr><th scope="row">INNVENTURE, INC.<br><small>P-000020</small></th><td>2026-09-10</td><td>5/9</td><td>4/7</td><td>증가</td><td><a href="https://www.sec.gov/Archives/edgar/data/2001557/000200155726000207/innv-20260930.htm">10-Q 공시</a></td></tr>
 <tr><th scope="row">UWM HOLDINGS CORPORATION<br><small>P-000022</small></th><td>2026-09-10</td><td>3/4</td><td>8/10</td><td>감소</td><td><a href="https://www.sec.gov/Archives/edgar/data/1783398/000178339826000140/uwmc-20260930.htm">10-Q 공시</a></td></tr>
@@ -35713,8 +35714,10 @@
 <tr><th scope="row">APPLIED OPTOELECTRONICS, INC.<br><small>P-000035</small></th><td>2026-09-14</td><td>3/4</td><td>8/10</td><td>증가</td><td><a href="https://www.sec.gov/Archives/edgar/data/1158114/000143774926035282/aaoi20260930_10q.htm">10-Q 공시</a></td></tr>
 <tr><th scope="row">Unusual Machines, Inc.<br><small>P-000036</small></th><td>2026-09-15</td><td>8/9</td><td>7/7</td><td>감소</td><td><a href="https://www.sec.gov/Archives/edgar/data/1956955/000168316826008349/umac_i10q-093026.htm">10-Q 공시</a></td></tr>
 <tr><th scope="row">Cloudflare, Inc.<br><small>P-000037</small></th><td>2026-09-15</td><td>11/12</td><td>10/10</td><td>증가</td><td><a href="https://www.sec.gov/Archives/edgar/data/1477333/000147733326000061/cloud-20260930.htm">10-Q 공시</a></td></tr>
+<tr><th scope="row">NVIDIA CORP<br><small>P-000075</small></th><td>2026-10-03</td><td>3/4</td><td>8/10</td><td>증가</td><td><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm">10-Q 공시</a></td></tr>
+<tr><th scope="row">UiPath, Inc.<br><small>P-000077</small></th><td>2026-10-05</td><td>7/12</td><td>6/10</td><td>증가</td><td><a href="https://www.sec.gov/Archives/edgar/data/1734722/000173472226000058/path-20261031.htm">10-Q 공시</a></td></tr>
 </tbody></table></div>
-<p>37건 중 34건은 관측 기간이 열려 있거나 아직 시작 전이었습니다. 나머지 3건은 기간이 끝났고 등록 조건에 맞는 분기 값의 공개를 기다리고 있었습니다.</p>
+<p>미확정 35건 중 34건은 관측 기간이 열려 있거나 아직 시작 전입니다. 나머지 Planet Labs 1건은 기간이 끝났고 등록 조건에 맞는 분기 값의 공개를 기다립니다.</p>
 <p>관측창 시작 전의 공개본 세 개에서 발행 확률과 원천 파일 해시를 대조했습니다. 게시 시각은 GitHub가 기록한 해당 브랜치의 푸시 시각입니다. <a href="https://github.com/Jujitae/migaryos-site/blob/4c12c5144ef5814e64df4d9938d254ac7432638d/wie/live.json">2026-09-15 UTC 공개본</a> · <a href="https://github.com/Jujitae/migaryos-site/blob/11f32105e9007607874a80097b5ab8a50c0e098e/wie/live.json">2026-10-11 UTC 공개본</a> · <a href="https://github.com/Jujitae/migaryos-site/blob/4750fed481d178179c6d4c7e0118098d2942bc29/wie/live.json">2026-12-05 UTC 공개본</a>.</p>
 <p lang="en">Source: U.S. Securities and Exchange Commission (SEC EDGAR). Forecasts and scoring: WIE.</p>
 </details></section>
