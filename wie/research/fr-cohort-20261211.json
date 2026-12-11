@@ -1,0 +1,75 @@
+{
+  "cohort": {
+    "constant_50": {
+      "exact": "1/4",
+      "value": 0.25
+    },
+    "frequency_12_week": {
+      "exact": "181/840",
+      "value": 0.2154761904761905
+    },
+    "issued": {
+      "exact": "181/840",
+      "value": 0.2154761904761905
+    },
+    "pending": 5,
+    "registered": 65,
+    "scored": 60
+  },
+  "dependence": {
+    "distinct_windows": 26,
+    "max_disjoint": 11,
+    "overlapping_pairs": 232
+  },
+  "independent_review": false,
+  "initial_policy": {
+    "constant_50": {
+      "exact": "1/4",
+      "value": 0.25
+    },
+    "frequency_12_week": {
+      "exact": "911/4116",
+      "value": 0.22133138969873664
+    },
+    "issued": {
+      "exact": "911/4116",
+      "value": 0.22133138969873664
+    },
+    "pending": 0,
+    "registered": 21,
+    "scored": 21
+  },
+  "issued_equals_historical_baseline": 65,
+  "last_result_at": "2026-12-11T00:10:10.182190Z",
+  "latest_count": {
+    "agency": "commerce-department",
+    "forecast_probability": 0.5,
+    "observed": 8,
+    "outcome": "occurred",
+    "period": {
+      "end": "2026-12-10",
+      "start": "2026-12-04"
+    },
+    "threshold": 5,
+    "word": "trade"
+  },
+  "schema": "wie.fr-registered-cohort-public-score/1",
+  "target_definition": "Registered Federal Register document count only",
+  "world_linked_policy": {
+    "constant_50": {
+      "exact": "1/4",
+      "value": 0.25
+    },
+    "frequency_12_week": {
+      "exact": "541/2548",
+      "value": 0.21232339089481947
+    },
+    "issued": {
+      "exact": "541/2548",
+      "value": 0.21232339089481947
+    },
+    "pending": 5,
+    "registered": 44,
+    "scored": 39
+  }
+}
