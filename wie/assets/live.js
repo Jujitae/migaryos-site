@@ -38,7 +38,17 @@
   function valid(data) {
     return data?.schema === 'wie.public-live/1' && ['VERIFIED','BLOCK'].includes(data.integrity?.status) &&
       Number.isFinite(Date.parse(data.generated_at)) && Array.isArray(data.diary) &&
-      Array.isArray(data.predictions) && Array.isArray(data.topics) && Array.isArray(data.universe?.nodes);
+      Array.isArray(data.predictions) && Array.isArray(data.topics) && Array.isArray(data.universe?.nodes) &&
+      (data.integrity.status === 'BLOCK' || (
+        Number.isFinite(Date.parse(data.observed_at)) &&
+        Number.isFinite(data.freshness?.stale_after_seconds) && data.freshness.stale_after_seconds > 0
+      ));
+  }
+  function usableSnapshot(data, now = Date.now()) {
+    if (!valid(data)) return false;
+    const latest = now + 300000;
+    return Date.parse(data.generated_at) <= latest &&
+      (data.integrity.status === 'BLOCK' || Date.parse(data.observed_at) <= latest);
   }
   function freshness(data, now = Date.now(), connection = 'primary') {
     if (!valid(data) || data.integrity.status !== 'VERIFIED') return {state:'UNAVAILABLE',text:'기록을 검증하지 못했습니다. 마지막 성공을 현재 상태로 표시하지 않습니다.'};
@@ -150,7 +160,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined') return;
   window.WIEPublic = api;
-  let current = valid(window.WIE_INITIAL) ? window.WIE_INITIAL : null;
+  let current = usableSnapshot(window.WIE_INITIAL) ? window.WIE_INITIAL : null;
   let connection = 'embedded', busy = false, version = '';
   let handledHash = null;
   const el = (tag,text,cls) => {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -700,7 +710,7 @@
   }
   async function fetchSnapshot(url) {
     const response=await fetch(url+'?refresh='+Math.floor(Date.now()/60000),{cache: 'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
-    if(!response.ok)throw new Error('transport');const data=await response.json();if(!valid(data))throw new Error('schema');return data;
+    if(!response.ok)throw new Error('transport');const data=await response.json();if(!usableSnapshot(data))throw new Error('snapshot');return data;
   }
   function accept(data,source) {
     if(current&&Date.parse(data.generated_at)<Date.parse(current.generated_at))return false;
