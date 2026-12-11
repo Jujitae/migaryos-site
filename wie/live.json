@@ -18683,7 +18683,7 @@
   "counts": {
     "closed_loops": 89,
     "diaries": 95,
-    "mentions": 1330098,
+    "mentions": 1330142,
     "predictions": 196,
     "resolved": 132,
     "sealed": 194
@@ -20214,11 +20214,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-11T07:57:19.819906Z",
+  "generated_at": "2026-12-11T08:07:19.608486Z",
   "integrity": {
     "ledger_sha256": "feddf56561f8c2bbf7764109271182498891f406978f49483ab0c44f1b09e9ce",
     "reasons": [],
-    "snapshot_sha256": "96da025331b95b64af8ebd8ca29442c2126a8695d58070f5b5ef2ce2b2f5b373",
+    "snapshot_sha256": "d1fc732e7904178fbb39d696a25acf6797d92b0ea076fe2219f12b46a7d164f0",
     "status": "VERIFIED"
   },
   "learning": {
@@ -20241,7 +20241,7 @@
     "training_count": 85
   },
   "market_context": {
-    "observed_at": "2026-12-11T01:04:22.515818Z",
+    "observed_at": "2026-12-11T08:04:43.743647Z",
     "series": [
       {
         "change_30d": null,
@@ -20252,7 +20252,7 @@
         "raw_sha256": "a3c91780f59c03b9d645dcaa7b0507b88284740c7e0e6c22e40c7dd142e4aa1d",
         "source": {
           "kind": "official_public",
-          "observed_at": "2026-12-11T01:04:20.948752Z",
+          "observed_at": "2026-12-11T08:04:42.620920Z",
           "sha256": "a3c91780f59c03b9d645dcaa7b0507b88284740c7e0e6c22e40c7dd142e4aa1d",
           "url": "https://fred.stlouisfed.org/series/DGS10"
         },
@@ -20270,7 +20270,7 @@
         "raw_sha256": "2c2d77302134259cd7bbb6ac661272cc0067ac56606f1acf9aa6717b491ffc3b",
         "source": {
           "kind": "official_public",
-          "observed_at": "2026-12-11T01:04:21.577914Z",
+          "observed_at": "2026-12-11T08:04:43.008575Z",
           "sha256": "2c2d77302134259cd7bbb6ac661272cc0067ac56606f1acf9aa6717b491ffc3b",
           "url": "https://fred.stlouisfed.org/series/DGS2"
         },
@@ -20288,7 +20288,7 @@
         "raw_sha256": "0f1f2cfbc0a00d11a7cb5942cf489f142757475551f5df1e435068bf941e7236",
         "source": {
           "kind": "official_public",
-          "observed_at": "2026-12-11T01:04:22.062140Z",
+          "observed_at": "2026-12-11T08:04:43.370504Z",
           "sha256": "0f1f2cfbc0a00d11a7cb5942cf489f142757475551f5df1e435068bf941e7236",
           "url": "https://fred.stlouisfed.org/series/M2SL"
         },
@@ -20306,7 +20306,7 @@
         "raw_sha256": "2bafd19adf68be0dc267be62b59f7cd86059ef42311280e6835f7e9c647c654d",
         "source": {
           "kind": "official_public",
-          "observed_at": "2026-12-11T01:04:22.511813Z",
+          "observed_at": "2026-12-11T08:04:43.742143Z",
           "sha256": "2bafd19adf68be0dc267be62b59f7cd86059ef42311280e6835f7e9c647c654d",
           "url": "https://fred.stlouisfed.org/series/WALCL"
         },
@@ -20322,33 +20322,33 @@
   "observed_at": "2026-12-11T07:16:12.554483Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-11T07:45:48.215146Z",
+      "checked_at": "2026-12-11T08:00:48.471314Z",
       "checkpoint_status": "RECENT_CHECKPOINT",
-      "data_observed_at": "2026-12-11T07:45:00Z",
+      "data_observed_at": "2026-12-11T08:00:00Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-11T07:45:48.328632Z",
+    "finished_at": null,
     "jobs": {
       "anchor": {
         "exit_code": 0,
-        "finished_at": "2026-12-11T05:00:50.432935Z",
-        "next_due_at": "2026-12-11T08:00:00Z",
-        "started_at": "2026-12-11T05:00:49.977272Z",
+        "finished_at": "2026-12-11T08:00:49.031229Z",
+        "next_due_at": "2026-12-11T11:00:00Z",
+        "started_at": "2026-12-11T08:00:48.564078Z",
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": 0,
-        "finished_at": "2026-12-11T07:16:13.043370Z",
-        "next_due_at": "2026-12-11T08:00:00Z",
-        "started_at": "2026-12-11T07:00:49.665885Z",
-        "status": "SOURCE_GAPS"
+        "exit_code": null,
+        "finished_at": null,
+        "next_due_at": null,
+        "started_at": "2026-12-11T08:00:49.035751Z",
+        "status": "RUNNING"
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2026-12-11T07:45:48.325632Z",
-        "next_due_at": "2026-12-11T08:00:00Z",
-        "started_at": "2026-12-11T07:45:47.407761Z",
+        "finished_at": "2026-12-11T08:00:48.560073Z",
+        "next_due_at": "2026-12-11T08:15:00Z",
+        "started_at": "2026-12-11T08:00:47.390184Z",
         "status": "SUCCESS"
       },
       "gate": {
@@ -20361,9 +20361,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-11T07:45:47.401241Z",
-    "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-11T07:45:48.328632Z"
+    "started_at": "2026-12-11T08:00:47.385184Z",
+    "status": "RUNNING",
+    "updated_at": "2026-12-11T08:00:49.099152Z"
   },
   "predictions": [
     {
@@ -23596,8 +23596,8 @@
   "schema": "wie.public-live/1",
   "sections": {
     "analytics": {
-      "observed_at": "2026-12-11T07:58:16Z",
-      "sha256": "8fa546c33390465d2eae895e9aeeab2c861bac22e9c3fe0bdebe592f1d968651"
+      "observed_at": "2026-12-11T08:01:15Z",
+      "sha256": "369f252842aa323da0427a3838382daec31fb9f52c708b403b75e7ab5b6991dc"
     },
     "canonical_chart": "VERIFIED",
     "chart": "VERIFIED",
