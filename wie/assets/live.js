@@ -79,7 +79,10 @@
       const p = cards.get(raw.id) || raw;
       items.push(predictionStory(p, raw));
     }
-    for (const c of data.chart?.forecasts || []) items.push(predictionStory(c,c,'chart-'));
+    const instruments = chartInstrumentNames(data.chart || {});
+    for (const c of data.chart?.forecasts || []) {
+      items.push(predictionStory(c,c,'chart-',chartForecastTitle(c,instruments)));
+    }
     for (const c of data.chart?.analyses || []) {
       const restricted = c.status === 'RIGHTS_RESTRICTED';
       const trackingIndex = chartTrackingIndex(c);
@@ -118,12 +121,12 @@
   const filingUrl = ref => typeof ref.filing_url==='string' && /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/\d{18}\/\d{10}-\d{2}-\d{6}-index\.html$/.test(ref.filing_url) ? ref.filing_url : null;
   const predictionCounterevidence = p => Array.isArray(p.counterevidence)
     ? p.counterevidence.filter(note => typeof note === 'string' && note.trim()) : [];
-  function predictionStory(p, raw, prefix='prediction-') {
+  function predictionStory(p, raw, prefix='prediction-', title=p.title) {
     const sources = p.source?.url ? [{label:p.source.attribution||'근거 출처 열기',url:p.source.url}] : [];
     const times = [{label:'등록 시각',value:time(p.issued_at)},{label:'결과 기한',value:time(p.expires_at)},
       {label:'WIE 자료 확인 시각',value:time(p.source?.observed_at)},
       {label:'자료 관측일',value:p.source?.data_date||'미확인'}];
-    const sections = [{title:'무엇을 예상하나요?',body:`등록 확률 ${percent(p.probability)} · 현재 결과 ${outcomeLabel(raw.outcome)}`},
+    const sections = [{title:'무엇을 예상하나요?',body:`등록 확률 ${prefix === 'chart-' ? chartProbability(p.probability) : percent(p.probability)} · 현재 결과 ${outcomeLabel(raw.outcome)}`},
       {title:'왜 이 예측을 살피나요?',body:p.rationale},{title:'어떤 방법으로 판단하나요?',body:p.method}];
     const counterevidence = predictionCounterevidence(p);
     if (counterevidence.length) sections.push({title:'반대 근거',body:counterevidence.join(' ')});
@@ -139,7 +142,7 @@
       const filing = filingUrl(ref);
       if(filing)sources.push({label:'SEC 판정 공시 열기',url:filing});
     }
-    return {id:prefix+p.id,star_label:p.title+' · '+p.id,title:p.title,kind:'예측 기록 '+raw.id+' · '+outcomeLabel(raw.outcome),
+    return {id:prefix+p.id,star_label:title?.endsWith(p.id) ? title : title+' · '+p.id,title,kind:'예측 기록 '+raw.id+' · '+outcomeLabel(raw.outcome),
       summary:p.statement || '기존 원장에 등록된 예측의 공개 요약입니다. 원문은 이 화면에 공개하지 않습니다.',
       times,sections,sources,node_labels:[raw.id]};
   }
@@ -554,12 +557,102 @@
       appendChartSource(d, row, chart.asset_statuses);
       children.push(d);
     }
-    for(const p of chart.forecasts || []){
-      const d=detail('prediction-'+p.id,p.title+' · '+outcomeLabel(p.outcome));d.append(el('p',p.statement),facts([['모의 확률',percent(p.probability)],['발행 시각',time(p.issued_at)],['기한',time(p.expires_at)]]),el('p',p.rationale),el('p',p.method),sourceInfo(p.source),sourceLink(p.source));children.push(d);
-    }
+    renderChartForecasts(chart);
     if(!chart.analyses?.length&&!chart.forecasts?.length)children.push(note('공개 가능한 검증된 차트 결과가 아직 없습니다.'));
     replace('chart-list',children);
   }
+  function chartSourceKey(source) {
+    if (!source?.provider || !source.provider_symbol) return null;
+    return JSON.stringify([source.provider, source.provider_symbol, source.exchange || '', source.currency || '']);
+  }
+
+  function chartInstrumentNames(chart) {
+    const names = new Map();
+    for (const row of [...(chart.analyses || []), ...(chart.asset_statuses || [])]) {
+      const key = chartSourceKey(row.source);
+      if (!key || !row.symbol) continue;
+      // An ambiguous public identity can still be searched by its provider ticker.
+      if (!names.has(key)) names.set(key, row.symbol);
+      else if (names.get(key) !== row.symbol) names.set(key, null);
+    }
+    return names;
+  }
+
+  function chartForecastTitle(forecast, names) {
+    const title = [names.get(chartSourceKey(forecast.source)), forecast.source?.provider_symbol, forecast.title || forecast.id];
+    return [...new Set(title.filter(Boolean))].join(' · ');
+  }
+
+  function chartProbability(value) {
+    return Number.isFinite(value) ? percent(value) : '공개 확률 없음';
+  }
+
+  function filterChartForecasts() {
+    const query = byId('chart-forecast-query').value.trim().toLowerCase();
+    const cards = byId('chart-forecast-results').children;
+    let visible = 0;
+    for (const card of cards) {
+      card.hidden = !card.dataset.search.includes(query);
+      if (!card.hidden) visible++;
+    }
+    byId('chart-forecast-count').textContent = query
+      ? '검색 결과 '+num(visible)+'건 / 전체 '+num(cards.length)+'건'
+      : '전체 '+num(cards.length)+'건';
+  }
+
+  function renderChartForecasts(chart) {
+    const list = byId('chart-list');
+    if (!list) return;
+    const forecasts = chart.forecasts || [];
+    let section = byId('chart-forecast-lookup');
+    if (!forecasts.length) {
+      if (section) {
+        section.hidden = true;
+        byId('chart-forecast-results').replaceChildren();
+        byId('chart-forecast-count').textContent = '';
+      }
+      return;
+    }
+    if (!section) {
+      section = el('section');
+      section.id = 'chart-forecast-lookup';
+      const label = el('label','차트 예측 검색');
+      label.htmlFor = 'chart-forecast-query';
+      const input = el('input');
+      input.type = 'search';
+      input.id = label.htmlFor;
+      input.placeholder = '종목명, 종목 코드 또는 예측 ID';
+      input.setAttribute('aria-controls','chart-forecast-results');
+      input.addEventListener('input',filterChartForecasts);
+      const count = note('');
+      count.id = 'chart-forecast-count';
+      count.setAttribute('role','status');
+      const results = el('div');
+      results.id = 'chart-forecast-results';
+      const search = el('p');
+      search.append(label,' ',input);
+      section.append(search,count,results);
+      list.after(section);
+    }
+    const names = chartInstrumentNames(chart);
+    const cards = forecasts.map(p => {
+      const title = chartForecastTitle(p,names);
+      const card = detail('prediction-'+p.id,title+' · '+outcomeLabel(p.outcome));
+      card.dataset.search = (title+' '+p.id).toLowerCase();
+      const entries = [['예측 ID',p.id],['모의 확률',chartProbability(p.probability)],
+        ['발행 시각',time(p.issued_at)],['기한',time(p.expires_at)],['결과',outcomeLabel(p.outcome)]];
+      if (p.outcome && p.resolved_at) entries.push(['결과 기록 시각',time(p.resolved_at)]);
+      card.append(el('p',p.statement),facts(entries));
+      if (p.rationale) card.append(el('p',p.rationale));
+      if (p.method) card.append(el('p',p.method));
+      card.append(sourceInfo(p.source),sourceLink(p.source));
+      return card;
+    });
+    byId('chart-forecast-results').replaceChildren(...cards);
+    section.hidden = false;
+    filterChartForecasts();
+  }
+
   function renderMarket() {
     const context=current.market_context;
     if(!context?.series?.length){replace('market-context',[note('검증된 경제 지표가 아직 공개되지 않았습니다.')]);return;}
@@ -593,9 +686,14 @@
   }
   function openHash() {
     const hash=location.hash;
-    if(!hash||hash===handledHash)return;
+    if(!hash){handledHash=null;return;}
+    if(hash===handledHash)return;
     const target=hashDetail(hash);
     if(!target)return;
+    if (target.hidden && target.parentElement?.id === 'chart-forecast-results') {
+      byId('chart-forecast-query').value = '';
+      filterChartForecasts();
+    }
     handledHash=hash;
     target.open=true;
     target.scrollIntoView({block:'start'});
