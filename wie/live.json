@@ -20608,11 +20608,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-14T08:57:19.147276Z",
+  "generated_at": "2026-12-14T09:07:19.491283Z",
   "integrity": {
     "ledger_sha256": "c8df5a053733daedb5619f9adb6d89f069dc2fc636b492d348d39c0991ce487e",
     "reasons": [],
-    "snapshot_sha256": "d8257d322be7495c2ca2aa2f42296dda820918e3a680e78e19d9f5385bc96172",
+    "snapshot_sha256": "9d6d54b5dfd2cd605d3ac55365f3f2a8322a36a3c75df9991e3218a2ec8478bc",
     "status": "VERIFIED"
   },
   "learning": {
@@ -20716,13 +20716,13 @@
   "observed_at": "2026-12-14T08:16:24.118646Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-14T08:45:48.088514Z",
+      "checked_at": "2026-12-14T09:00:47.856956Z",
       "checkpoint_status": "RECENT_CHECKPOINT",
-      "data_observed_at": "2026-12-14T08:45:00Z",
+      "data_observed_at": "2026-12-14T09:00:00Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-14T08:45:48.123795Z",
+    "finished_at": null,
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -20732,17 +20732,17 @@
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": 0,
-        "finished_at": "2026-12-14T08:16:24.415174Z",
-        "next_due_at": "2026-12-14T09:00:00Z",
-        "started_at": "2026-12-14T08:00:48.969351Z",
-        "status": "SOURCE_GAPS"
+        "exit_code": null,
+        "finished_at": null,
+        "next_due_at": null,
+        "started_at": "2026-12-14T09:00:47.889323Z",
+        "status": "RUNNING"
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2026-12-14T08:45:48.120049Z",
-        "next_due_at": "2026-12-14T09:00:00Z",
-        "started_at": "2026-12-14T08:45:47.519899Z",
+        "finished_at": "2026-12-14T09:00:47.884972Z",
+        "next_due_at": "2026-12-14T09:15:00Z",
+        "started_at": "2026-12-14T09:00:47.284879Z",
         "status": "SUCCESS"
       },
       "gate": {
@@ -20755,9 +20755,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-14T08:45:47.514145Z",
-    "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-14T08:45:48.123795Z"
+    "started_at": "2026-12-14T09:00:47.280874Z",
+    "status": "RUNNING",
+    "updated_at": "2026-12-14T09:00:47.931039Z"
   },
   "predictions": [
     {
