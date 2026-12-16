@@ -1609,52 +1609,860 @@
     }
   ],
   "chart": {
-    "analyses": [],
+    "analyses": [
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-15T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "SNP",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:34Z",
+          "provider": "yahoo",
+          "provider_symbol": "^GSPC",
+          "sha256": "808b4343e6be126173f10cee4121243e4e7d1e57f420355da127a2b20b92b422",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SPX",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "SNP",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:34Z",
+          "provider": "yahoo",
+          "provider_symbol": "^GSPC",
+          "sha256": "808b4343e6be126173f10cee4121243e4e7d1e57f420355da127a2b20b92b422",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SPX",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "SNP",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:34Z",
+          "provider": "yahoo",
+          "provider_symbol": "^GSPC",
+          "sha256": "808b4343e6be126173f10cee4121243e4e7d1e57f420355da127a2b20b92b422",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SPX",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-15T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NIM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:34Z",
+          "provider": "yahoo",
+          "provider_symbol": "^NDX",
+          "sha256": "d58df8e915bea56e54072e19645934b31c0e20141e0406bd57d452b16ad22a6e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "NASDAQ100",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NIM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:34Z",
+          "provider": "yahoo",
+          "provider_symbol": "^NDX",
+          "sha256": "d58df8e915bea56e54072e19645934b31c0e20141e0406bd57d452b16ad22a6e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "NASDAQ100",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NIM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:34Z",
+          "provider": "yahoo",
+          "provider_symbol": "^NDX",
+          "sha256": "d58df8e915bea56e54072e19645934b31c0e20141e0406bd57d452b16ad22a6e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "NASDAQ100",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-15T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NIM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:35Z",
+          "provider": "yahoo",
+          "provider_symbol": "^SOX",
+          "sha256": "54c6f727ba869a56f9606045b6586343a0fdd387b3762c4193b4de71a4e926e8",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ESOX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SOX",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NIM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:35Z",
+          "provider": "yahoo",
+          "provider_symbol": "^SOX",
+          "sha256": "54c6f727ba869a56f9606045b6586343a0fdd387b3762c4193b4de71a4e926e8",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ESOX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SOX",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NIM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:35Z",
+          "provider": "yahoo",
+          "provider_symbol": "^SOX",
+          "sha256": "54c6f727ba869a56f9606045b6586343a0fdd387b3762c4193b4de71a4e926e8",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ESOX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SOX",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-15T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NGM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:36Z",
+          "provider": "yahoo",
+          "provider_symbol": "SOXX",
+          "sha256": "1cbca353ec4f7f5f662f73d05fd2c4f1d3ccdbd0a1585ec79f4160e054e7676e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SOXX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SOXX",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NGM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:36Z",
+          "provider": "yahoo",
+          "provider_symbol": "SOXX",
+          "sha256": "1cbca353ec4f7f5f662f73d05fd2c4f1d3ccdbd0a1585ec79f4160e054e7676e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SOXX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SOXX",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "NGM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:36Z",
+          "provider": "yahoo",
+          "provider_symbol": "SOXX",
+          "sha256": "1cbca353ec4f7f5f662f73d05fd2c4f1d3ccdbd0a1585ec79f4160e054e7676e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SOXX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "SOXX",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-15T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "KRW",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "KSC",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:37Z",
+          "provider": "yahoo",
+          "provider_symbol": "^KS11",
+          "sha256": "2d398f1f64f46cee2799ca1fa20b4d2738e36645c34f5761642ef1fe303b715b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "KOSPI",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "KRW",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "KSC",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:37Z",
+          "provider": "yahoo",
+          "provider_symbol": "^KS11",
+          "sha256": "2d398f1f64f46cee2799ca1fa20b4d2738e36645c34f5761642ef1fe303b715b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "KOSPI",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "KRW",
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "exchange": "KSC",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:37Z",
+          "provider": "yahoo",
+          "provider_symbol": "^KS11",
+          "sha256": "2d398f1f64f46cee2799ca1fa20b4d2738e36645c34f5761642ef1fe303b715b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "KOSPI",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-16T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "KRW",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CCY",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:37Z",
+          "provider": "yahoo",
+          "provider_symbol": "KRW=X",
+          "sha256": "673d0d2f7a887b9423f6a554a386ce86bcc4278dc4931485bc597a1a747f3b89",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/KRW%3DX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "USDKRW",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "KRW",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CCY",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:37Z",
+          "provider": "yahoo",
+          "provider_symbol": "KRW=X",
+          "sha256": "673d0d2f7a887b9423f6a554a386ce86bcc4278dc4931485bc597a1a747f3b89",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/KRW%3DX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "USDKRW",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "KRW",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CCY",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:37Z",
+          "provider": "yahoo",
+          "provider_symbol": "KRW=X",
+          "sha256": "673d0d2f7a887b9423f6a554a386ce86bcc4278dc4931485bc597a1a747f3b89",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/KRW%3DX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "USDKRW",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-16T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CME",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:38Z",
+          "provider": "yahoo",
+          "provider_symbol": "NQ=F",
+          "sha256": "415dc22ea125f47da03faa8227a8bd945039bdf2b20ff2f66ae077cf86fc08de",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "NQ=F",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CME",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:38Z",
+          "provider": "yahoo",
+          "provider_symbol": "NQ=F",
+          "sha256": "415dc22ea125f47da03faa8227a8bd945039bdf2b20ff2f66ae077cf86fc08de",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "NQ=F",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CME",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:38Z",
+          "provider": "yahoo",
+          "provider_symbol": "NQ=F",
+          "sha256": "415dc22ea125f47da03faa8227a8bd945039bdf2b20ff2f66ae077cf86fc08de",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "NQ=F",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-16T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CME",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:39Z",
+          "provider": "yahoo",
+          "provider_symbol": "ES=F",
+          "sha256": "c302fa0dad427ded41c954ed475e755e94a9f3a612ac93e54cf53ad9e9dcba8f",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ES%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "ES=F",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CME",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:39Z",
+          "provider": "yahoo",
+          "provider_symbol": "ES=F",
+          "sha256": "c302fa0dad427ded41c954ed475e755e94a9f3a612ac93e54cf53ad9e9dcba8f",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ES%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "ES=F",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CME",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:39Z",
+          "provider": "yahoo",
+          "provider_symbol": "ES=F",
+          "sha256": "c302fa0dad427ded41c954ed475e755e94a9f3a612ac93e54cf53ad9e9dcba8f",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ES%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "ES=F",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-16T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "NYM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:39Z",
+          "provider": "yahoo",
+          "provider_symbol": "CL=F",
+          "sha256": "d3e3917a67b09bcb066a7a09a082bbf3b34dd440aa02ed606c0f0f9734f01866",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "CL=F",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "NYM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:39Z",
+          "provider": "yahoo",
+          "provider_symbol": "CL=F",
+          "sha256": "d3e3917a67b09bcb066a7a09a082bbf3b34dd440aa02ed606c0f0f9734f01866",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "CL=F",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "NYM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:39Z",
+          "provider": "yahoo",
+          "provider_symbol": "CL=F",
+          "sha256": "d3e3917a67b09bcb066a7a09a082bbf3b34dd440aa02ed606c0f0f9734f01866",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "CL=F",
+        "timeframe": "1mo"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-16T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "spot_unadjusted_no_dividends",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "official_public",
+          "observed_at": "2026-12-16T12:02:40Z",
+          "provider": "kraken",
+          "provider_symbol": "XBTUSD",
+          "sha256": "312e52eb9144a759ef43628d33ca231fed25137979d58c5c6a00fba68940b5f1",
+          "url": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "BTCUSD",
+        "timeframe": "1d"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-14T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "spot_unadjusted_no_dividends",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "official_public",
+          "observed_at": "2026-12-16T12:02:40Z",
+          "provider": "kraken",
+          "provider_symbol": "XBTUSD",
+          "sha256": "312e52eb9144a759ef43628d33ca231fed25137979d58c5c6a00fba68940b5f1",
+          "url": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "BTCUSD",
+        "timeframe": "1w"
+      },
+      {
+        "as_of": "2026-12-16T12:02:40Z",
+        "data_as_of": "2026-12-01T00:00:00Z",
+        "history": [],
+        "price": null,
+        "resistance": [],
+        "scenarios": [],
+        "source": {
+          "adjustment": "spot_unadjusted_no_dividends",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "official_public",
+          "observed_at": "2026-12-16T12:02:40Z",
+          "provider": "kraken",
+          "provider_symbol": "XBTUSD",
+          "sha256": "312e52eb9144a759ef43628d33ca231fed25137979d58c5c6a00fba68940b5f1",
+          "url": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440"
+        },
+        "status": "RIGHTS_RESTRICTED",
+        "support": [],
+        "symbol": "BTCUSD",
+        "timeframe": "1mo"
+      }
+    ],
     "asset_statuses": [
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-20T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:34Z",
+        "source": {
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:34Z",
+          "sha256": "808b4343e6be126173f10cee4121243e4e7d1e57f420355da127a2b20b92b422",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "COVERAGE_GAPS",
         "symbol": "SPX"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-20T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:34Z",
+        "source": {
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:34Z",
+          "sha256": "d58df8e915bea56e54072e19645934b31c0e20141e0406bd57d452b16ad22a6e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "COVERAGE_GAPS",
         "symbol": "NASDAQ100"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-20T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:35Z",
+        "source": {
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:35Z",
+          "sha256": "54c6f727ba869a56f9606045b6586343a0fdd387b3762c4193b4de71a4e926e8",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ESOX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "COVERAGE_GAPS",
         "symbol": "SOX"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-20T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:36Z",
+        "source": {
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:36Z",
+          "sha256": "1cbca353ec4f7f5f662f73d05fd2c4f1d3ccdbd0a1585ec79f4160e054e7676e",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SOXX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "COVERAGE_GAPS",
         "symbol": "SOXX"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-20T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:37Z",
+        "source": {
+          "data_as_of": "2026-12-15T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:37Z",
+          "sha256": "2d398f1f64f46cee2799ca1fa20b4d2738e36645c34f5761642ef1fe303b715b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "COVERAGE_GAPS",
         "symbol": "KOSPI"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-21T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:37Z",
+        "source": {
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:37Z",
+          "sha256": "673d0d2f7a887b9423f6a554a386ce86bcc4278dc4931485bc597a1a747f3b89",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/KRW%3DX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "FRESH",
         "symbol": "USDKRW"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-21T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:38Z",
+        "source": {
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:38Z",
+          "sha256": "415dc22ea125f47da03faa8227a8bd945039bdf2b20ff2f66ae077cf86fc08de",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "FRESH",
         "symbol": "NQ=F"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-21T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:39Z",
+        "source": {
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:39Z",
+          "sha256": "c302fa0dad427ded41c954ed475e755e94a9f3a612ac93e54cf53ad9e9dcba8f",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ES%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "FRESH",
         "symbol": "ES=F"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-21T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:39Z",
+        "source": {
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T12:02:39Z",
+          "sha256": "d3e3917a67b09bcb066a7a09a082bbf3b34dd440aa02ed606c0f0f9734f01866",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "status": "FRESH",
         "symbol": "CL=F"
       },
       {
-        "status": "SOURCE_FAILURE",
+        "fresh_until": "2026-12-18T00:00:00Z",
+        "observed_at": "2026-12-16T12:02:40Z",
+        "source": {
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "official_public",
+          "observed_at": "2026-12-16T12:02:40Z",
+          "sha256": "312e52eb9144a759ef43628d33ca231fed25137979d58c5c6a00fba68940b5f1",
+          "url": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440"
+        },
+        "status": "FRESH",
         "symbol": "BTCUSD"
       }
     ],
     "forecast_coverage": {
       "comparison_visible_count": 0,
-      "listed_count": 675,
+      "listed_count": 680,
       "outcome_visible_count": 0,
       "probability_visible_count": 0
     },
@@ -18436,11 +19244,135 @@
         },
         "statement": "원천 자료의 공개 표시 권리를 확인 중입니다.",
         "title": "CH-eaa17a90a4e22301347604f9"
+      },
+      {
+        "closed_loop": false,
+        "expires_at": "2026-12-23T11:06:06Z",
+        "href": "/wie/status/#prediction-CH-faa46c34a268b5ff1fcc4a3f",
+        "id": "CH-faa46c34a268b5ff1fcc4a3f",
+        "issued_at": "2026-12-16T11:06:06Z",
+        "outcome": null,
+        "probability": null,
+        "resolved_at": null,
+        "sealed": false,
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "KRW",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CCY",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T11:06:04Z",
+          "provider": "yahoo",
+          "provider_symbol": "KRW=X",
+          "sha256": "0b14f96acb9dc0eadc4d2e58f9866679626f9290af1f8181fa6d1a8bd818c90b",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/KRW%3DX?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "statement": "원천 자료의 공개 표시 권리를 확인 중입니다.",
+        "title": "CH-faa46c34a268b5ff1fcc4a3f"
+      },
+      {
+        "closed_loop": false,
+        "expires_at": "2026-12-23T11:06:06Z",
+        "href": "/wie/status/#prediction-CH-77b30949aec7ad7cead667d9",
+        "id": "CH-77b30949aec7ad7cead667d9",
+        "issued_at": "2026-12-16T11:06:06Z",
+        "outcome": null,
+        "probability": null,
+        "resolved_at": null,
+        "sealed": false,
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CME",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T11:06:04Z",
+          "provider": "yahoo",
+          "provider_symbol": "NQ=F",
+          "sha256": "c7719280b6c47bf1e621ca6de466011dc13fb6786415f95e1fdec114cdac4fef",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "statement": "원천 자료의 공개 표시 권리를 확인 중입니다.",
+        "title": "CH-77b30949aec7ad7cead667d9"
+      },
+      {
+        "closed_loop": false,
+        "expires_at": "2026-12-23T11:06:06Z",
+        "href": "/wie/status/#prediction-CH-0455aa1f09b4047eeb5c6417",
+        "id": "CH-0455aa1f09b4047eeb5c6417",
+        "issued_at": "2026-12-16T11:06:06Z",
+        "outcome": null,
+        "probability": null,
+        "resolved_at": null,
+        "sealed": false,
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "CME",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T11:06:05Z",
+          "provider": "yahoo",
+          "provider_symbol": "ES=F",
+          "sha256": "505b0685aec9b3ec24f1def136927cf42cfa34bf4b571e6f14e9d500cfb124fe",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ES%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "statement": "원천 자료의 공개 표시 권리를 확인 중입니다.",
+        "title": "CH-0455aa1f09b4047eeb5c6417"
+      },
+      {
+        "closed_loop": false,
+        "expires_at": "2026-12-23T11:06:06Z",
+        "href": "/wie/status/#prediction-CH-ddc302879d81f2b2353258c8",
+        "id": "CH-ddc302879d81f2b2353258c8",
+        "issued_at": "2026-12-16T11:06:06Z",
+        "outcome": null,
+        "probability": null,
+        "resolved_at": null,
+        "sealed": false,
+        "source": {
+          "adjustment": "provider_quote_ohlc_split_adjusted_no_adjclose_mixing",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "exchange": "NYM",
+          "kind": "market_data_provider",
+          "observed_at": "2026-12-16T11:06:06Z",
+          "provider": "yahoo",
+          "provider_symbol": "CL=F",
+          "sha256": "113f30c3aa4203d854c0129d37ee510ddf4c779f9c5b2c2379539a77f43a9e34",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/CL%3DF?interval=1d&range=10y&events=div%2Csplits"
+        },
+        "statement": "원천 자료의 공개 표시 권리를 확인 중입니다.",
+        "title": "CH-ddc302879d81f2b2353258c8"
+      },
+      {
+        "closed_loop": false,
+        "expires_at": "2026-12-23T11:06:06Z",
+        "href": "/wie/status/#prediction-CH-9ec623c1880b93d9e06775bb",
+        "id": "CH-9ec623c1880b93d9e06775bb",
+        "issued_at": "2026-12-16T11:06:06Z",
+        "outcome": null,
+        "probability": null,
+        "resolved_at": null,
+        "sealed": false,
+        "source": {
+          "adjustment": "spot_unadjusted_no_dividends",
+          "currency": "USD",
+          "data_as_of": "2026-12-16T00:00:00Z",
+          "kind": "official_public",
+          "observed_at": "2026-12-16T11:06:06Z",
+          "provider": "kraken",
+          "provider_symbol": "XBTUSD",
+          "sha256": "c5eacb25844dd8d450f10f7c16e0641a5d202c2d0260d1d2dc9554bab3d91ba3",
+          "url": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440"
+        },
+        "statement": "원천 자료의 공개 표시 권리를 확인 중입니다.",
+        "title": "CH-9ec623c1880b93d9e06775bb"
       }
     ],
     "hypotheses": [],
-    "observed_at": "2026-12-16T10:05:12Z",
-    "status": "SOURCE_FAILURE"
+    "observed_at": "2026-12-16T12:02:40Z",
+    "status": "PARTIAL"
   },
   "counts": {
     "closed_loops": 92,
@@ -20056,15 +20988,15 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-16T12:17:21.104550Z",
+  "generated_at": "2026-12-16T12:27:20.378858Z",
   "integrity": {
     "ledger_sha256": "1525afff2aba0e9cdc3120141641f996003206adaf4d1eec05a9bbbba1af4540",
     "reasons": [],
-    "snapshot_sha256": "c74d8319eec4a43396d2e1a905ec34108998d808cd1585af0c8a7a14bf04c24f",
+    "snapshot_sha256": "aaa8947458af5db9b9b67819f9bb0ff3a114bf5747c6810c38f9321a69e9ee03",
     "status": "VERIFIED"
   },
   "learning": {
-    "as_of": "2026-12-16T10:00:50.855991Z",
+    "as_of": "2026-12-16T12:00:49.510888Z",
     "evaluation": {
       "baseline_brier_score": null,
       "brier_score": null,
@@ -20078,7 +21010,7 @@
     "fit_status": "INSUFFICIENT_DATA",
     "missing_diary_dates": [],
     "mode": "ADVISORY_SHADOW",
-    "sha256": "bc24b6660b936e568eca18ddfb466c92984bfdc1a6bd26344a29c0a2c287257b",
+    "sha256": "2dd7c34fa9b7588157c58beae6255839841338fcf484d19e209cb6b3c14af309",
     "shadow_forecast_count": 195,
     "training_count": 91
   },
@@ -20161,7 +21093,7 @@
     "status": "OBSERVATIONS_ONLY",
     "target_probability": null
   },
-  "observed_at": "2026-12-16T10:24:39.492564Z",
+  "observed_at": "2026-12-16T12:22:03.190780Z",
   "operation": {
     "collector_source": {
       "checked_at": "2026-12-16T12:00:48.424567Z",
@@ -20170,7 +21102,7 @@
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": null,
+    "finished_at": "2026-12-16T12:22:03.598409Z",
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -20180,11 +21112,11 @@
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": null,
-        "finished_at": null,
-        "next_due_at": null,
+        "exit_code": 0,
+        "finished_at": "2026-12-16T12:22:03.595407Z",
+        "next_due_at": "2026-12-16T13:00:00Z",
         "started_at": "2026-12-16T12:00:48.538827Z",
-        "status": "RUNNING"
+        "status": "SOURCE_GAPS"
       },
       "collector": {
         "exit_code": 0,
@@ -20204,8 +21136,8 @@
     "schema": "wie.public-operation/1",
     "stale": false,
     "started_at": "2026-12-16T12:00:47.598105Z",
-    "status": "RUNNING",
-    "updated_at": "2026-12-16T12:00:48.597943Z"
+    "status": "SOURCE_GAPS",
+    "updated_at": "2026-12-16T12:22:03.598409Z"
   },
   "predictions": [
     {
@@ -23456,7 +24388,7 @@
   },
   "run": {
     "error_code": null,
-    "finished_at": "2026-12-16T10:24:39.492564Z",
+    "finished_at": "2026-12-16T12:22:03.190780Z",
     "issued_predictions": 0,
     "phases": {
       "chart": {
@@ -23464,6 +24396,11 @@
       },
       "discovery": {
         "status": "RECORDED"
+      },
+      "fr_inspection": {
+        "availability_reason": "PROVIDER_REPORTED_UNAVAILABLE",
+        "observed_at": "2026-12-16T12:07:03.910879Z",
+        "status": "SOURCE_UNAVAILABLE"
       },
       "new_prediction": {
         "status": "ACTIVE_CYCLE"
@@ -23473,17 +24410,17 @@
           {
             "day": "2026-12-16",
             "missing_slots": 0,
-            "pending_slots": 2,
-            "source_status": "PENDING_FUTURE_CAPTURE"
+            "pending_slots": 0,
+            "source_status": "WINDOW_OPEN"
           }
         ],
-        "status": "WAITING_SOURCE"
+        "status": "NO_NEW_ID"
       },
       "outcomes": {
         "status": "RECORDED"
       }
     },
-    "started_at": "2026-12-16T10:00:50.855991Z",
+    "started_at": "2026-12-16T12:00:49.510888Z",
     "status": "COMPLETE_WITH_SOURCE_GAPS"
   },
   "schema": "wie.public-live/1",
@@ -36493,6 +37430,286 @@
         "label": "CH-eaa17a90a4e22301347604f9",
         "record_id": "CH-eaa17a90a4e22301347604f9",
         "record_kind": "chart",
+        "status": "idle"
+      },
+      {
+        "group": "dec",
+        "id": "chart-CH-faa46c34a268b5ff1fcc4a3f",
+        "label": "CH-faa46c34a268b5ff1fcc4a3f",
+        "record_id": "CH-faa46c34a268b5ff1fcc4a3f",
+        "record_kind": "chart",
+        "status": "idle"
+      },
+      {
+        "group": "dec",
+        "id": "chart-CH-77b30949aec7ad7cead667d9",
+        "label": "CH-77b30949aec7ad7cead667d9",
+        "record_id": "CH-77b30949aec7ad7cead667d9",
+        "record_kind": "chart",
+        "status": "idle"
+      },
+      {
+        "group": "dec",
+        "id": "chart-CH-0455aa1f09b4047eeb5c6417",
+        "label": "CH-0455aa1f09b4047eeb5c6417",
+        "record_id": "CH-0455aa1f09b4047eeb5c6417",
+        "record_kind": "chart",
+        "status": "idle"
+      },
+      {
+        "group": "dec",
+        "id": "chart-CH-ddc302879d81f2b2353258c8",
+        "label": "CH-ddc302879d81f2b2353258c8",
+        "record_id": "CH-ddc302879d81f2b2353258c8",
+        "record_kind": "chart",
+        "status": "idle"
+      },
+      {
+        "group": "dec",
+        "id": "chart-CH-9ec623c1880b93d9e06775bb",
+        "label": "CH-9ec623c1880b93d9e06775bb",
+        "record_id": "CH-9ec623c1880b93d9e06775bb",
+        "record_kind": "chart",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SPX-1d",
+        "label": "SPX · 1d",
+        "record_id": "SPX-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SPX-1w",
+        "label": "SPX · 1w",
+        "record_id": "SPX-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SPX-1mo",
+        "label": "SPX · 1mo",
+        "record_id": "SPX-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-NASDAQ100-1d",
+        "label": "NASDAQ100 · 1d",
+        "record_id": "NASDAQ100-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-NASDAQ100-1w",
+        "label": "NASDAQ100 · 1w",
+        "record_id": "NASDAQ100-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-NASDAQ100-1mo",
+        "label": "NASDAQ100 · 1mo",
+        "record_id": "NASDAQ100-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SOX-1d",
+        "label": "SOX · 1d",
+        "record_id": "SOX-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SOX-1w",
+        "label": "SOX · 1w",
+        "record_id": "SOX-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SOX-1mo",
+        "label": "SOX · 1mo",
+        "record_id": "SOX-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SOXX-1d",
+        "label": "SOXX · 1d",
+        "record_id": "SOXX-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SOXX-1w",
+        "label": "SOXX · 1w",
+        "record_id": "SOXX-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-SOXX-1mo",
+        "label": "SOXX · 1mo",
+        "record_id": "SOXX-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-KOSPI-1d",
+        "label": "KOSPI · 1d",
+        "record_id": "KOSPI-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-KOSPI-1w",
+        "label": "KOSPI · 1w",
+        "record_id": "KOSPI-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-KOSPI-1mo",
+        "label": "KOSPI · 1mo",
+        "record_id": "KOSPI-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-USDKRW-1d",
+        "label": "USDKRW · 1d",
+        "record_id": "USDKRW-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-USDKRW-1w",
+        "label": "USDKRW · 1w",
+        "record_id": "USDKRW-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-USDKRW-1mo",
+        "label": "USDKRW · 1mo",
+        "record_id": "USDKRW-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-NQ=F-1d",
+        "label": "NQ=F · 1d",
+        "record_id": "NQ=F-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-NQ=F-1w",
+        "label": "NQ=F · 1w",
+        "record_id": "NQ=F-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-NQ=F-1mo",
+        "label": "NQ=F · 1mo",
+        "record_id": "NQ=F-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-ES=F-1d",
+        "label": "ES=F · 1d",
+        "record_id": "ES=F-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-ES=F-1w",
+        "label": "ES=F · 1w",
+        "record_id": "ES=F-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-ES=F-1mo",
+        "label": "ES=F · 1mo",
+        "record_id": "ES=F-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-CL=F-1d",
+        "label": "CL=F · 1d",
+        "record_id": "CL=F-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-CL=F-1w",
+        "label": "CL=F · 1w",
+        "record_id": "CL=F-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-CL=F-1mo",
+        "label": "CL=F · 1mo",
+        "record_id": "CL=F-1mo",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-BTCUSD-1d",
+        "label": "BTCUSD · 1d",
+        "record_id": "BTCUSD-1d",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-BTCUSD-1w",
+        "label": "BTCUSD · 1w",
+        "record_id": "BTCUSD-1w",
+        "record_kind": "analysis",
+        "status": "idle"
+      },
+      {
+        "group": "evid",
+        "id": "analysis-BTCUSD-1mo",
+        "label": "BTCUSD · 1mo",
+        "record_id": "BTCUSD-1mo",
+        "record_kind": "analysis",
         "status": "idle"
       },
       {
