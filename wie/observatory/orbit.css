@@ -243,3 +243,17 @@ body.entered .hero :is(span,i,.intro,.launch,.edition){animation:none}
  #opening .stamp{color:#fff;background:#0c0e10ad;padding:6px 10px;border-radius:8px;font-size:12px}
 }
 @media(max-width:359px){#head .tools{gap:4px}#head .world-short{font-size:12px}}
+
+.scoreActions{display:flex;align-items:center;gap:clamp(14px,2vw,26px)}
+.scoreLink{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:15px;font-weight:600;white-space:nowrap}
+.scoreLink svg{width:15px;height:15px;transform:rotate(-45deg)}
+.scoreLink:hover,.missRow:hover strong{text-decoration:underline;text-underline-offset:4px}
+#content .scorePair strong{font-variant-numeric:tabular-nums;font-size:clamp(21px,5.8vw,30px)}
+#content .scorePair span{font-size:13px}
+#content .scoreList{margin-top:20px;border-top:1px solid var(--line)}
+#content .missRow{display:block;width:100%;padding:17px 0;text-align:left;border-bottom:1px solid var(--line);line-height:1.48;overflow-wrap:anywhere;scroll-margin-top:90px}
+.missRow strong{display:block;font-size:16px;font-weight:600}
+.missRow small{display:block;margin:6px 0;font-variant-numeric:tabular-nums;font-size:14px}
+#content .scoreBack{font-weight:580;font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:12px 0;margin-bottom:16px}
+#content .scoreNote{margin-top:14px;font-size:14px;color:var(--soft)}
+@media(max-width:480px){.scoreLink{font-size:14px}.scoreActions{gap:15px}}

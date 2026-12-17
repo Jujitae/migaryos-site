@@ -87,11 +87,78 @@ async function sha256(text){
  const result=await crypto.subtle.digest('SHA-256',data);
  return Array.from(new Uint8Array(result),n=>n.toString(16).padStart(2,'0')).join('');
 }
+  function connectEvidence(review, byBody) {
+    const summary = review.evidence;
+    summary.bodies = byBody.size;
+    for (const [digest, questions] of byBody) {
+      let hasMiss = false;
+      for (const id of questions) {
+        if (review.scored.get(id).side === 'opposite') hasMiss = true;
+        if (questions.size < 2) continue;
+        if (!review.shared.has(id)) review.shared.set(id, []);
+        review.shared.get(id).push({digest, questions});
+      }
+      if (hasMiss) summary.missBodies++;
+      if (questions.size > 1) summary.reused++;
+    }
+    summary.questions = review.shared.size;
+    for (const id of review.shared.keys()) {
+      if (review.scored.get(id).side === 'opposite') summary.linkedMisses++;
+    }
+  }
+
+// Only the approved topic and ledger pairs from readPublic may enter.
+// Score once per question, and count shared result documents separately.
+function scoreArchive(items,parents,observed){
+ const scored=new Map(),byBody=new Map(),ids=new Set();
+ const result={scored,shared:new Map(),visible:0,opposite:0,tied:0,mean:null,
+   evidence:{bodies:0,reused:0,questions:0,missBodies:0,linkedMisses:0}};
+ function exclusion(item){
+  const row=parents.get(item.id);
+  if(!row || row.sealed!==true || row.closed_loop!==true ||
+     row.outcome!==item.outcome || !['occurred','did_not_occur'].includes(row.outcome) ||
+     row.probability!==item.probability || !Number.isFinite(row.probability) ||
+     row.probability<0 || row.probability>1 || !item.results.length)return true;
+  const start=iso(item.issued_at),end=iso(row.resolved_at);
+  if(iso(row.issued_at)!==start || iso(row.expires_at)!==iso(item.expires_at) ||
+     start>=iso(item.expires_at) || start>=end || end>observed || iso(item.evidence.observed)>start ||
+     !item.results.every(r=>iso(r.observed)>start && iso(r.observed)<=end))return true;
+  for(const ref of item.results){
+   if(!byBody.has(ref.digest))byBody.set(ref.digest,new Set());
+   byBody.get(ref.digest).add(item.id);
+  }
+  return false;
+ }
+ for(const x of items){
+  if(ids.has(x.id))throw Error('duplicate question');
+  ids.add(x.id);
+ }
+     let loss = 0;
+    for (const row of items) {
+      if (!row.outcome) continue;
+      result.visible++;
+      const reason = exclusion(row);
+      if (reason) {
+        continue;
+      }
+      const {id, probability:p} = row;
+      const happened = row.outcome === 'occurred';
+      const side = p === 0.5 ? 'tie' : (p > 0.5) === happened ? 'same' : 'opposite';
+      const error = (p - Number(happened)) ** 2;
+      scored.set(id, {side, error});
+      if (side === 'opposite') result.opposite++;
+      if (side === 'tie') result.tied++;
+      loss += error;
+    }
+    if (scored.size) result.mean = loss / scored.size;
+    connectEvidence(result, byBody);
+    return result;
+}
 async function readPublic(raw){
  const f=JSON.parse(raw);
  const valid=x=>{if(!x)throw Error('unverified feed')};
  const hash=f.integrity?.snapshot_sha256;
- valid(f.schema==='wie.public-live/1' && f.integrity.status==='VERIFIED' &&
+ valid(f.sections?.topics==='VERIFIED' && f.schema==='wie.public-live/1' && f.integrity.status==='VERIFIED' &&
    /^[a-f0-9]{64}$/.test(f.integrity.ledger_sha256) && /^[a-f0-9]{64}$/.test(hash) &&
    Array.isArray(f.integrity.reasons) && !f.integrity.reasons.length &&
    f.publication.delivery==='public_branch_cdn' && f.freshness.state==='FRESH');
@@ -122,8 +189,10 @@ async function readPublic(raw){
    return {id,title,statement,category,method,rationale,probability,issued_at,expires_at,outcome,
      evidence:ref(t.source),results:outcome?t.outcome_source_refs.map(ref):[]};
  }));
+ const items=entries.filter(Boolean);
+ const review=scoreArchive(items,parents,observed);
  return {schema:'wie.observatory/1',status:'VERIFIED',observed:f.observed_at,issued:f.generated_at,
-   snapshot:hash,valid_until:until,source_gaps:f.operation.status==='SOURCE_GAPS' || f.run?.status==='COMPLETE_WITH_SOURCE_GAPS',items:entries.filter(Boolean)};
+   snapshot:hash,valid_until:until,source_gaps:f.operation.status==='SOURCE_GAPS' || f.run?.status==='COMPLETE_WITH_SOURCE_GAPS',items,review};
 }
 
 async function refresh(){
@@ -447,12 +516,46 @@ function refBlock(x,ref,title){
  const src=ref.credits.length?ref.credits.map(h).join(' · '):(x.category==='business'?'Source: U.S. Securities and Exchange Commission (SEC EDGAR)':'미국 연방관보');
  return '<div class="evidence"><h3>'+title+'</h3><p>'+src+(ref.pub?' &nbsp;·&nbsp; '+h(ref.pub)+' 공개':'')+'</p><span class="meta">수신 '+fmt(ref.observed)+'</span><a href="'+h(ref.url)+'" target="_blank" rel="noopener noreferrer">공식 자료 열기 ↗</a><details><summary class="small">보관 당시 원문 지문</summary><code>SHA-256 &nbsp;'+h(ref.digest)+'</code></details></div>';
 }
-function openRecord(id){
+function showScores(back){
+ const {scored,visible,opposite,tied,mean,evidence}=archive.review;
+ const n=scored.size;
+ const misses=data.filter(x=>scored.get(x.id)?.side==='opposite')
+   .sort((a,b)=>scored.get(b.id).error-scored.get(a.id).error || a.id.localeCompare(b.id));
+ $('#identifier').textContent='WIE  /  '+date(archive.observed);
+ const scope='기업·정책 질문 '+data.length+'건 중 결과를 공개한 '+visible+'건을 확인했습니다. '+
+   (visible>n?'그중 등록과 판정 근거를 대조할 수 없는 '+(visible-n)+'건은 채점에서 제외했습니다. ':'')+
+   '결과 미공개 '+(data.length-visible)+'건은 채점하지 않았습니다.';
+ const scores=n?
+   '<div class="audit scorePair"><div><span>WIE · '+n+'건</span><strong>'+mean.toFixed(6)+'</strong></div>'+
+   '<div><span>모두 50%로 예측</span><strong>0.250000</strong></div></div>'+
+   '<p>브라이어 점수는 등록한 확률과 실제 결과의 차이를 제곱해 평균한 값입니다. 0에 가까울수록 오차가 작습니다.</p>'+
+   '<h3>어느 쪽을 더 높게 봤나요?</h3><p>확률을 더 높게 준 쪽으로 결과가 나온 질문은 '+(n-opposite-tied)+'건, 반대쪽으로 나온 질문은 '+opposite+'건입니다. 양쪽에 50%씩 준 '+tied+'건도 점수에 포함했습니다.</p>'+
+   '<p class="scoreNote">질문마다 한 번씩 계산합니다. '+(evidence.questions?evidence.questions+'개 질문이 다른 질문과 판정 자료를 공유합니다. ':'')+'서로 독립된 시험으로 볼 수 없으며 전체 예측 성능을 뜻하지 않습니다.</p>':
+   '<h3>아직 점수를 낼 수 없습니다.</h3>';
+ $('#content').innerHTML='<h2 id="title" tabindex="-1">예측 성적</h2><p>'+h(scope)+'</p>'+scores+
+   '<p class="scoreNote">'+fmt(archive.observed)+' 기준입니다. 검색이나 관심 기록 선택은 성적에 영향을 주지 않습니다. 시장 차트는 제외합니다.'+
+   (archive.source_gaps?' 이 회차의 자료 수집에 공백이 있습니다.':'')+'</p>'+
+   (opposite?'<h3>예상과 달랐던 질문 '+opposite+'건</h3><p>오차가 큰 순서입니다. 질문을 열면 등록할 때의 근거와 실제 판정에 쓴 자료를 볼 수 있습니다.</p>'+
+   '<div class="scoreList">'+misses.map(x=>'<button class="missRow" data-miss="'+x.id+'"><strong>'+h(x.statement)+'</strong><small>조건 충족 확률 '+pct(x)+'% · '+result(x)+'</small><span class="meta">'+x.id+' · 제곱오차 '+scored.get(x.id).error.toFixed(6)+'</span></button>').join('')+'</div>':'');
+ openDialog(detail);
+ const target=back && $('#content [data-miss="'+back+'"]');
+ if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center'});}
+ else $('#title').focus({preventScroll:true});
+}
+function scoreNote(x){
+ const m=archive.review.scored.get(x.id);
+ if(!m)return x.outcome?'<p class="scoreNote">등록과 판정 근거를 대조할 수 없어 채점에서 제외했습니다.</p>':'';
+ const line={opposite:'확률을 더 낮게 준 쪽으로 결과가 나왔습니다.',tie:'양쪽에 같은 확률을 줬습니다.',same:'확률을 더 높게 준 쪽으로 결과가 나왔습니다.'}[m.side];
+ return '<p>'+line+' 이 질문의 제곱오차는 '+m.error.toFixed(6)+'입니다.</p>'+
+   (archive.review.shared.has(x.id)?'<p class="scoreNote">이 질문의 판정 자료를 다른 질문에도 사용했습니다.</p>':'');
+}
+function openRecord(id,fromScore=false){
  const x=get(id); if(!x)return;
  $('#identifier').textContent=x.id+'  /  '+(x.category==='business'?'기업 공시':'정책 문서');
  const c=$('#content');
- c.innerHTML='<h2 id="title">'+h(x.title.split(' · ')[0])+'</h2><p>'+h(x.statement)+'</p>'+
+ c.innerHTML=(fromScore?'<button data-resume="'+id+'" class="scoreBack">← 예측 성적으로 돌아가기</button>':'')+'<h2 id="title" tabindex="-1">'+h(x.title.split(' · ')[0])+'</h2><p>'+h(x.statement)+'</p>'+
  '<div class="audit"><div><span>등록 확률</span><strong>'+pct(x)+'%</strong></div><div><span>공개 판정</span><strong>'+result(x)+'</strong></div></div>'+
+ scoreNote(x)+
  '<span class="meta">등록 &nbsp;'+fmt(x.issued_at)+'<br>기한 &nbsp;'+fmt(x.expires_at)+'</span>'+
  '<h3>이 확률을 제시한 근거</h3><p>'+h(x.rationale)+'</p><h3>판정 방법</h3><p>'+h(x.method)+'</p>'+
  '<h3>해석할 때 주의할 점</h3><p>'+(x.category==='business'?'분기별 계절성과 공시 정정으로 비교 결과가 달라질 수 있습니다.':'문서 제목의 단어 수와 실제 정책의 방향은 다를 수 있습니다.')+' 등록 확률은 이 질문에 대한 추정치입니다.</p>'+
@@ -460,6 +563,7 @@ function openRecord(id){
  (x.outcome?x.results.map(ref=>refBlock(x,ref,'판정에 쓴 자료')).join(''):'<h3>결과 미공개</h3><p>이 공개본에는 판정 근거가 없습니다. 결과와 사유를 추정하지 않습니다.</p>')+
  '<p>외부 링크의 자료는 이후 정정됐을 수 있습니다.</p><a href="https://migaryos.com/wie/status/#prediction-'+id+'" target="_blank" rel="noopener noreferrer">WIE 원장 보기 ↗</a>';
  openDialog(detail);
+ if(fromScore)$('#title').focus({preventScroll:true});
 }
 function info(){
  $('#identifier').textContent='ARCHIVE / 01';
@@ -564,6 +668,9 @@ listen(document,'click',e=>{
  }
  if(d.kind){kind=d.kind;renderList()}
  if(d.open)openRecord(d.open);
+ if(d.score!==undefined)showScores();
+ if(d.miss && archive.review.scored.get(d.miss)?.side==='opposite')openRecord(d.miss,true);
+ if(d.resume && archive.review.scored.get(d.resume)?.side==='opposite')showScores(d.resume);
  if(d.like)like(t);
  if(d.slide!==undefined)example(+d.slide);
  if(d.info!==undefined)info();
