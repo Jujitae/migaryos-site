@@ -257,3 +257,14 @@ body.entered .hero :is(span,i,.intro,.launch,.edition){animation:none}
 #content .scoreBack{font-weight:580;font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:12px 0;margin-bottom:16px}
 #content .scoreNote{margin-top:14px;font-size:14px;color:var(--soft)}
 @media(max-width:480px){.scoreLink{font-size:14px}.scoreActions{gap:15px}}
+
+.followSummary,.followDetail{margin:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0}
+#content .followSummary h3,#content .followDetail h3:first-child{margin-top:0}
+#content .followCounts{margin:15px 0 0;font-size:15px}
+.followCounts div{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:4px 0}
+.followCounts dd{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+#content .chainLink{display:block;font-size:15px;font-weight:650;line-height:1.5;width:100%;min-height:44px;text-align:left;margin:12px 0 0;padding:12px 14px;color:inherit;background:color-mix(in srgb,currentColor 6%,transparent);border-radius:6px;overflow-wrap:anywhere;white-space:normal}
+#content .chainLink:first-child{margin-top:0}
+#content .chainLink small,#content .missFollow{display:block;font-weight:450;margin:5px 0 0;font-size:14px}
+#content .chainLink:hover{text-decoration:underline;text-underline-offset:4px}
+#content .chainLink:focus-visible{outline:2px solid currentColor;outline-offset:2px}

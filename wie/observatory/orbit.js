@@ -154,6 +154,163 @@ function scoreArchive(items,parents,observed){
     connectEvidence(result, byBody);
     return result;
 }
+  function instantNanos(value) {
+    if (typeof value !== 'string') return null;
+    const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+    if (!match) return null;
+    const [, local, fraction = '', zone] = match;
+    const calendar = Date.parse(local + 'Z');
+    if (!Number.isFinite(calendar) || local.startsWith('0000-') ||
+        new Date(calendar).toISOString().slice(0, 19) !== local) return null;
+    const millis = Date.parse(local + zone);
+    return Number.isFinite(millis) ? BigInt(millis) * 1000000n + BigInt(fraction.padEnd(9, '0')) : null;
+  }
+  function decisionReferences(card, raw) {
+    // Only the older shape without this field may inherit the ledger references.
+    return Object.hasOwn(card,'outcome_source_refs') ? card.outcome_source_refs : raw.outcome_source_refs;
+  }
+  function hasRegisteredHistory(p, raw) {
+    const notes = Array.isArray(p.counterevidence)
+      ? p.counterevidence.filter(note => typeof note === 'string' && note.trim()) : [];
+
+    if (p === raw || p.source?.kind !== 'official_public' ||
+        typeof p.topic_id !== 'string' || !/^[a-f0-9]{64}$/.test(p.topic_id) ||
+        notes.length < 2 || notes.length !== p.counterevidence.length ||
+        typeof p.rationale !== 'string' || typeof p.statement !== 'string') return false;
+    const [count, caution] = notes;
+
+    if (p.category === 'policy' &&
+        caution === 'Publication frequency does not establish policy adoption, legal effect or market impact.') {
+      const stat = /^(0|[1-9]\d?) of 12 historical weeks did not reach ([1-9]\d{0,8}) matching publications\.$/.exec(count);
+      const history = /^최근 12주 중 (0|[1-9]\d?)주는 기준을 충족했고, (0|[1-9]\d?)주는 미달했습니다\. /.exec(p.rationale);
+      const threshold = / 문서가 ([1-9]\d{0,2}(?:,\d{3})*)건 이상 나올까\?$/.exec(p.statement);
+      if (!stat || !history || !threshold || threshold[1].replaceAll(',','') !== stat[2] ||
+          history[2] !== stat[1] || Number(history[1])+Number(stat[1]) !== 12) return false;
+      // The adjacent Korean rationale already includes both counts.
+      const hits = Number(history[1]);
+      // forecast_sources requires at least three hits. Its integer threshold
+      // is strictly above the median, so at most six of twelve can qualify.
+      return hits>=3 && hits<=6;
+    }
+    return false;
+  }
+  function scoreUnits(score) {
+    return Number(score.toFixed(6).replace('.', ''));
+  }
+
+  function policyWindow(card, row, comparison) {
+    if (!comparison?.body || comparison.category !== 'policy' || typeof card.statement !== 'string') return null;
+    const match = /^(\d{4}-\d{2}-\d{2})부터 (\d{4}-\d{2}-\d{2})까지 (.+?)의 공개 문서 중 제목에 영문 단어 "([a-z]{4,30})"가 들어간 문서가 ([1-9]\d{0,2}(?:,\d{3})*)건 이상 나올까\?$/.exec(card.statement);
+    if (!match || match[3].trim() !== match[3]) return null;
+    const [,first,last,agency,term,count] = match;
+    const start = instantNanos(first+'T00:00:00Z'), end = instantNanos(last+'T00:00:00Z');
+    const day = 86400n * 1000000000n;
+    // Replay the UTC calendar in multi_predictions._anchor. Two matching
+    // public timestamps alone cannot establish a valid observation window.
+    const issued = instantNanos(row.issued_at), resolved = instantNanos(row.resolved_at);
+    const deadline = instantNanos(row.expires_at);
+    const index = ref => ref.kind === 'official_public' &&
+      new URL(ref.url).origin === 'https://www.federalregister.gov';
+    if (start === null || end === null || end - start !== 6n * day ||
+        issued < start - 7n * day || issued >= start - 6n * day ||
+        deadline !== end + 8n * day || resolved > deadline || !index(card.source)) return null;
+    for (const ref of decisionReferences(card,row)) {
+      const at = instantNanos(ref.observed_at);
+      if (!index(ref) || at < end + day || at / day !== resolved / day) return null;
+    }
+    return {start,end,first,last,agency,term,count};
+  }
+
+  function comparePolicyQuestions(data, review) {
+    if (data.sections?.topics !== 'VERIFIED' || !review.frequency.policy) return;
+    // Keep unpublished outcomes, conflicts and disqualified rows in the order.
+    // Sorting only scored rows would silently jump over an intervening question.
+    const groups = new Map(), byCard = new Map();
+    for (const [row,card] of review.details) byCard.set(card,row);
+    for (const card of data.topics) {
+      if (typeof card?.topic_id !== 'string' || !/^[a-f0-9]{64}$/.test(card.topic_id)) continue;
+      if (!groups.has(card.topic_id)) groups.set(card.topic_id,[]);
+      const row = byCard.get(card);
+      const comparison = row && review.frequency.rows.get(row.id);
+      groups.get(card.topic_id).push({issued:instantNanos(card.issued_at),row,comparison,
+        window:policyWindow(card,row,comparison)});
+    }
+    for (const group of groups.values()) {
+      const ordered = group.every(q => q.issued !== null) &&
+        new Set(group.map(q => q.issued)).size === group.length;
+      if (ordered) group.sort((a,b) => a.issued < b.issued ? -1 : a.issued > b.issued ? 1 : 0);
+      for (const [i,q] of group.entries()) {
+        if (q.comparison?.category !== 'policy') continue;
+        const afterMiss = q.comparison.side === 'opposite';
+        const result = {status:'unknown'};
+        if (afterMiss) review.followUps.set(q.row.id,result);
+        const a = q.window, next = group[i+1];
+        if (!ordered || !a) continue;
+        if (!next) {
+          result.status = 'absent';
+          continue;
+        }
+        const b = next.window;
+        if (!b || a.agency !== b.agency || a.term !== b.term || a.end >= b.start ||
+            instantNanos(q.row.resolved_at) >= next.issued || q.comparison.body === next.comparison.body) continue;
+        if (a.count !== b.count) {
+          Object.assign(result,{status:'changed',from:a.count,to:b.count});
+          continue;
+        }
+        // Hold the earlier probability fixed and score BOTH on the later outcome.
+        // The earlier forecast's own score answers a different question.
+        const {side,probability,registered} = next.comparison;
+        const held = (q.row.probability - Number(next.row.outcome === 'occurred')) ** 2;
+        review.priorPolicy.set(next.row.id,{
+          id:q.row.id, prior:q.row.probability, probability, afterMiss, held, registered,
+          order:Math.sign(scoreUnits(registered) - scoreUnits(held))
+        });
+        if (!afterMiss) continue;
+        const status = side === 'tie' ? 'tie' : side === 'same' ? 'matched' :
+          (q.row.probability > 0.5) === (probability > 0.5) ? 'repeat' : 'reversed';
+        Object.assign(result,{status,id:next.row.id,first:b.first,last:b.last,
+          issued_at:next.row.issued_at,probability,outcome:next.row.outcome});
+      }
+    }
+  }
+
+
+// Check the approved registration order before joining observations. A
+// retracted or filtered middle question must not connect its neighbours.
+const policyRosters = new Set(["01f4eefd138f644388b4a3558a1f289bd3c1edf0330042529821b4568e6bba10","046929c478bcf5608301a93e0c9cb7cebeca7d5cd40d7cac2a871fd8c539f0f5","0c6111c81d31611217c6f054ee8433819c19a8a835fead2e51c504d964c04f08","1ceedf3156d27720cfc2bd4f2d9ea09eab511526ca6ecdf30cf4006628f55f52","5b422d59c5fb602528b9b12973cd7378e7e884367b5dabb6c8d6e39ae482570c","5b6d258cecba356daea37a0e0feb629e121f5df039beff8827b35cb778b461d9","5cc33e9989290430319671a41cdd4312db55526028e4ddcd1441cf7d29c24be2","650cbe87beba0d5d1d4a5cd17639839244dbb54f2dba8b9c4a740b21e3f1667b","67c450165299c27ae1cc0d449ebe75805f3acb6f274d939a851b6e887b45ecfa","7d485707c23104656880538445e5aef77688271e7d3816735caca45a06f0c9f2","81264aaed7de2881cf2df318598aa2976115f0dcd776c192513a2159e65002c8","8fe5ca3ce7c50382a63b9c73820be7b6c5f331e0eebb683f8feaad773a18ae32","92b0dd4784f6a3a8de28fb815c0fd9234e13ba0a717a02b938912968248ecb94","a35e478ffbe4e6d500bfd41ddd724edfee52c5ee4377200b241d3e9b92f82303","b0f1c022aa09ab40a0743dac0fe15e9423665b8f2067f6c50a8444281ca2998a","b33046ad175951e01719022f21af3edd9b881c4db2699ca16fd07efb6770ee46","c670e43b911a4bad8527ddda2e6c72a36350665abbf110cfa1c11aac3b057b9f","da2b66f8a1d469701fe6f72f18ed6f553e5bd12510728c3b96a77d4c53d325f1","dd0cc7c0756e83b72997baa70574dbebcc0dae4fc1157cc7b19ae61a01a756af","f4abc05ac998c43b4f9464deef06c69a25d184e3dda1fcda45863a7d3b8316c9","fd79798402c275c48ddf55fd00cacd96e79843abb26ae1aac4e9368591b9e6f8"]);
+async function policyFollowUps(f, parents, items, review) {
+ const accepted = new Map(items.map(x=>[x.id,x]));
+ const groups = new Map(), follow = new Map();
+ for (const card of f.topics) {
+   const x=accepted.get(card.id);
+   if (x?.category==='policy' && review.scored.get(x.id)?.side==='opposite')
+     follow.set(x.id,{status:'unknown'});
+   if (card.category!=='policy' || !/^[a-f0-9]{64}$/.test(card.topic_id)) continue;
+   if(!groups.has(card.topic_id))groups.set(card.topic_id,[]);
+   groups.get(card.topic_id).push(card);
+ }
+ const details=new Map(), rows=new Map(), topics=[];
+ await Promise.all([...groups].map(async ([topic,group])=>{
+   if(group.some(c=>accepted.get(c.id)?.category!=='policy'))return;
+   group.sort((a,b)=>iso(a.issued_at)<iso(b.issued_at)?-1:iso(a.issued_at)>iso(b.issued_at)?1:0);
+   if(!policyRosters.has(await sha256(JSON.stringify([topic,group.map(c=>c.id)]))))return;
+   for(const card of group){
+     topics.push(card);
+     const row=parents.get(card.id), score=review.scored.get(card.id);
+     if(!score || !row)continue;
+     const refs=decisionReferences(card,row);
+     if([f,card,row,card.source,...refs].some(r=>r.synthetic || r.synthetic_transport))continue;
+     if(!hasRegisteredHistory(card,row))continue;
+     details.set(row,card);
+     const bodies=new Set(refs.map(x=>x.sha256));
+     rows.set(row.id,{category:'policy',side:score.side,probability:row.probability,
+       registered:score.error,body:bodies.size===1?refs[0].sha256:null});
+   }
+ }));
+ const pairs=new Map();
+ comparePolicyQuestions({topics,sections:f.sections},{details,frequency:{rows,policy:true},followUps:follow,priorPolicy:pairs});
+ return {follow,pairs};
+}
 async function readPublic(raw){
  const f=JSON.parse(raw);
  const valid=x=>{if(!x)throw Error('unverified feed')};
@@ -191,6 +348,7 @@ async function readPublic(raw){
  }));
  const items=entries.filter(Boolean);
  const review=scoreArchive(items,parents,observed);
+ Object.assign(review,await policyFollowUps(f,parents,items,review));
  return {schema:'wie.observatory/1',status:'VERIFIED',observed:f.observed_at,issued:f.generated_at,
    snapshot:hash,valid_until:until,source_gaps:f.operation.status==='SOURCE_GAPS' || f.run?.status==='COMPLETE_WITH_SOURCE_GAPS',items,review};
 }
@@ -516,7 +674,60 @@ function refBlock(x,ref,title){
  const src=ref.credits.length?ref.credits.map(h).join(' · '):(x.category==='business'?'Source: U.S. Securities and Exchange Commission (SEC EDGAR)':'미국 연방관보');
  return '<div class="evidence"><h3>'+title+'</h3><p>'+src+(ref.pub?' &nbsp;·&nbsp; '+h(ref.pub)+' 공개':'')+'</p><span class="meta">수신 '+fmt(ref.observed)+'</span><a href="'+h(ref.url)+'" target="_blank" rel="noopener noreferrer">공식 자료 열기 ↗</a><details><summary class="small">보관 당시 원문 지문</summary><code>SHA-256 &nbsp;'+h(ref.digest)+'</code></details></div>';
 }
-function showScores(back){
+function followLabel(q){
+ switch(q.status){
+ case 'matched':return '다음에는 방향이 맞았습니다';
+ case 'repeat':return '같은 방향으로 또 빗나갔습니다';
+ case 'reversed':return '방향을 바꿨지만 다시 빗나갔습니다';
+ case 'tie':return '다음에는 양쪽을 50%로 봤습니다';
+ case 'changed':return '다음 질문의 기준이 '+q.from+'건에서 '+q.to+'건으로 바뀌었습니다';
+ case 'absent':return '이 주제로 이후에 공개된 질문이 없습니다';
+ default:return '다음 질문과 같은 조건인지 확인할 수 없습니다';
+ }
+}
+function followSummary(){
+ const {follow}=archive.review;
+ if(!follow.size)return '';
+ const all=[...follow].sort(([a],[b])=>get(a).issued_at.localeCompare(get(b).issued_at));
+ const count=status=>all.filter(([,q])=>q.status===status).length;
+ const n=all.filter(([,q])=>q.id).length;
+ const lines=[['matched','다음에는 방향이 맞음'],['tie','다음에는 양쪽 모두 50%'],
+  ['repeat','같은 방향으로 또 빗나감'],['reversed','반대로 예상했지만 빗나감']];
+ const missing=[['changed','건수 기준 변경'],['absent','후속 질문 없음'],['unknown','비교 보류']]
+   .filter(([k])=>count(k)).map(([k,label])=>label+' '+count(k)+'건');
+ return '<section class="followSummary"><h3>빗나간 뒤에는 어떻게 예측했나요?</h3>'+
+  '<p>미국 연방관보 공고 예측에서 빗나간 '+follow.size+'건 중 '+n+'건은 같은 기관과 단어, 같은 건수 기준으로 다음 예측을 비교할 수 있었습니다.</p>'+
+  '<dl class="followCounts">'+lines.filter(([k])=>count(k)).map(([k,label])=>'<div><dt>'+label+'</dt><dd>'+count(k)+'건</dd></div>').join('')+'</dl>'+
+  (missing.length?'<p class="scoreNote">비교에서 제외한 경우 · '+missing.join(' · ')+'</p>':'')+
+  all.filter(([,q])=>q.status==='repeat').map(([id,q])=>'<button data-repeat="'+id+'" class="chainLink"><span>두 번 빗나간 질문 보기 →</span><small>'+h(get(id).title)+'<br>'+id+' → '+q.id+'</small></button>').join('')+
+  '<p class="scoreNote">같은 주제의 바로 다음 질문이 앞선 판정 뒤에 등록된 경우만 비교했습니다. 같은 주제가 여러 번 포함될 수 있어 학습 효과를 판단하기에는 이릅니다.</p></section>';
+}
+function followDetail(x,back,repeat){
+ const {follow,pairs}=archive.review;
+ const q=follow.get(x.id), prev=pairs.get(x.id);
+ const attrs=' data-origin="'+back+'"'+(repeat?' data-chain-start':'');
+ let html='';
+ if(prev?.afterMiss && follow.get(prev.id)?.id===x.id){
+   const earlier=get(prev.id);
+   html+='<button class="chainLink" data-prior="'+prev.id+'"'+attrs+'>← 직전 예측 보기 · '+prev.id+
+    '<small>조건 충족 확률 '+pct(earlier)+'% · '+result(earlier)+'</small></button>';
+ }
+ if(q){
+   html+='<h3>'+followLabel(q)+'</h3>';
+   if(q.id){
+     const next=get(q.id), pair=pairs.get(q.id);
+     html+='<p>'+h(next.statement)+'</p><button class="chainLink" data-follow="'+q.id+'"'+attrs+
+       '><span>다음 예측과 판정 근거 보기 →</span><small>'+q.id+' · 조건 충족 확률 '+pct(next)+'% · '+result(next)+'</small></button>'+
+       '<p class="scoreNote">'+(x.probability===next.probability?
+         '처음과 같은 '+pct(x)+'%로 예측했습니다. '+(q.status==='repeat'?(next.outcome==='occurred'?'두 번 모두 실제 공고 수는 기준을 충족했습니다. ':'두 번 모두 실제 공고 수는 기준에 미치지 못했습니다. '):'')+
+         '두 번째 예측의 제곱오차는 '+pair.registered.toFixed(6)+'입니다.':
+         '다음 결과를 기준으로 제곱오차를 비교했습니다. 직전 확률('+pct(x)+'%)을 유지하면 '+pair.held.toFixed(6)+
+         ', 새로 등록한 확률('+pct(next)+'%)을 쓰면 '+pair.registered.toFixed(6)+'입니다. 값이 작을수록 오차가 작습니다.')+'</p>';
+   }else html+='<p class="scoreNote">같은 조건의 후속 비교에서 제외했습니다.</p>';
+ }
+ return html?'<section class="followDetail" aria-label="같은 주제의 예측">'+html+'</section>':'';
+}
+function showScores(back,repeat=false){
  const {scored,visible,opposite,tied,mean,evidence}=archive.review;
  const n=scored.size;
  const misses=data.filter(x=>scored.get(x.id)?.side==='opposite')
@@ -535,10 +746,11 @@ function showScores(back){
  $('#content').innerHTML='<h2 id="title" tabindex="-1">예측 성적</h2><p>'+h(scope)+'</p>'+scores+
    '<p class="scoreNote">'+fmt(archive.observed)+' 기준입니다. 검색이나 관심 기록 선택은 성적에 영향을 주지 않습니다. 시장 차트는 제외합니다.'+
    (archive.source_gaps?' 이 회차의 자료 수집에 공백이 있습니다.':'')+'</p>'+
+   followSummary()+
    (opposite?'<h3>예상과 달랐던 질문 '+opposite+'건</h3><p>오차가 큰 순서입니다. 질문을 열면 등록할 때의 근거와 실제 판정에 쓴 자료를 볼 수 있습니다.</p>'+
-   '<div class="scoreList">'+misses.map(x=>'<button class="missRow" data-miss="'+x.id+'"><strong>'+h(x.statement)+'</strong><small>조건 충족 확률 '+pct(x)+'% · '+result(x)+'</small><span class="meta">'+x.id+' · 제곱오차 '+scored.get(x.id).error.toFixed(6)+'</span></button>').join('')+'</div>':'');
+   '<div class="scoreList">'+misses.map(x=>'<button class="missRow" data-miss="'+x.id+'"><strong>'+h(x.statement)+'</strong><small>조건 충족 확률 '+pct(x)+'% · '+result(x)+'</small><span class="meta">'+x.id+' · 제곱오차 '+scored.get(x.id).error.toFixed(6)+'</span>'+(archive.review.follow.has(x.id)?'<span class="missFollow">'+h(followLabel(archive.review.follow.get(x.id)))+'</span>':'')+'</button>').join('')+'</div>':'');
  openDialog(detail);
- const target=back && $('#content [data-miss="'+back+'"]');
+ const target=back && $('#content [data-'+(repeat?'repeat':'miss')+'="'+back+'"]');
  if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center'});}
  else $('#title').focus({preventScroll:true});
 }
@@ -549,16 +761,17 @@ function scoreNote(x){
  return '<p>'+line+' 이 질문의 제곱오차는 '+m.error.toFixed(6)+'입니다.</p>'+
    (archive.review.shared.has(x.id)?'<p class="scoreNote">이 질문의 판정 자료를 다른 질문에도 사용했습니다.</p>':'');
 }
-function openRecord(id,fromScore=false){
+function openRecord(id,fromScore=false,origin=id,repeat=false){
  const x=get(id); if(!x)return;
  $('#identifier').textContent=x.id+'  /  '+(x.category==='business'?'기업 공시':'정책 문서');
  const c=$('#content');
- c.innerHTML=(fromScore?'<button data-resume="'+id+'" class="scoreBack">← 예측 성적으로 돌아가기</button>':'')+'<h2 id="title" tabindex="-1">'+h(x.title.split(' · ')[0])+'</h2><p>'+h(x.statement)+'</p>'+
+ c.innerHTML=(fromScore?'<button data-resume="'+origin+'"'+(repeat?' data-chain-start':'')+' class="scoreBack">← 예측 성적으로 돌아가기</button>':'')+'<h2 id="title" tabindex="-1">'+h(x.title.split(' · ')[0])+'</h2><p>'+h(x.statement)+'</p>'+
  '<div class="audit"><div><span>등록 확률</span><strong>'+pct(x)+'%</strong></div><div><span>공개 판정</span><strong>'+result(x)+'</strong></div></div>'+
  scoreNote(x)+
  '<span class="meta">등록 &nbsp;'+fmt(x.issued_at)+'<br>기한 &nbsp;'+fmt(x.expires_at)+'</span>'+
  '<h3>이 확률을 제시한 근거</h3><p>'+h(x.rationale)+'</p><h3>판정 방법</h3><p>'+h(x.method)+'</p>'+
  '<h3>해석할 때 주의할 점</h3><p>'+(x.category==='business'?'분기별 계절성과 공시 정정으로 비교 결과가 달라질 수 있습니다.':'문서 제목의 단어 수와 실제 정책의 방향은 다를 수 있습니다.')+' 등록 확률은 이 질문에 대한 추정치입니다.</p>'+
+ followDetail(x,fromScore?origin:'',repeat)+
  refBlock(x,x.evidence,'등록 당시 자료')+
  (x.outcome?x.results.map(ref=>refBlock(x,ref,'판정에 쓴 자료')).join(''):'<h3>결과 미공개</h3><p>이 공개본에는 판정 근거가 없습니다. 결과와 사유를 추정하지 않습니다.</p>')+
  '<p>외부 링크의 자료는 이후 정정됐을 수 있습니다.</p><a href="https://migaryos.com/wie/status/#prediction-'+id+'" target="_blank" rel="noopener noreferrer">WIE 원장 보기 ↗</a>';
@@ -670,7 +883,14 @@ listen(document,'click',e=>{
  if(d.open)openRecord(d.open);
  if(d.score!==undefined)showScores();
  if(d.miss && archive.review.scored.get(d.miss)?.side==='opposite')openRecord(d.miss,true);
- if(d.resume && archive.review.scored.get(d.resume)?.side==='opposite')showScores(d.resume);
+ if(d.resume && archive.review.scored.get(d.resume)?.side==='opposite')showScores(d.resume,d.chainStart!==undefined);
+ if(d.repeat && archive.review.follow.get(d.repeat)?.status==='repeat')openRecord(d.repeat,true,d.repeat,true);
+ const linked=d.follow||d.prior;
+ if(linked && get(linked) && (d.follow?archive.review.pairs.get(linked)?.afterMiss:archive.review.follow.get(linked)?.id)){
+   const fromScore=archive.review.scored.get(d.origin)?.side==='opposite';
+   openRecord(linked,fromScore,d.origin,d.chainStart!==undefined);
+   if(!fromScore)$('#title').focus({preventScroll:true});
+ }
  if(d.like)like(t);
  if(d.slide!==undefined)example(+d.slide);
  if(d.info!==undefined)info();
