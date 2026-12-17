@@ -1,0 +1,15 @@
+/* The Hub remains reachable both before and after the home feed is approved. */
+#head .hub-mobile,body[data-orbit] .ed-head>a.hub-mobile{display:none}
+#head .tools .hub-mobile{white-space:nowrap}
+@media(max-width:1000px){
+ #head .tools .hub-mobile{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650;letter-spacing:-.03em}
+ #head .tools .hub-mobile:before,body[data-orbit] .ed-head>a.hub-mobile:before{content:'';width:6px;height:6px;border-radius:50%;background:#ff4417;margin-right:6px}
+}
+@media(max-width:760px){
+ body[data-orbit] .ed-head>a.hub-mobile{display:inline-flex;margin-left:auto;align-items:center;font-size:14px;color:inherit}
+}
+@media(max-width:520px){#head .tools{gap:9px}#head .tools .hub-mobile{font-size:13px}#route-links a[href="/hub/"] span{display:none}}
+@media(max-width:385px){#head .tools .world-short{display:none}#head .tools{gap:5px}}
+@media(max-width:365px){body[data-orbit=map] #route-links{gap:6px;padding-inline:8px}body[data-orbit=map] #route-links :is(a,button){font-size:12px}}
+@media(max-width:330px){#head .tools .hub-mobile:before{display:none}#head .tools .hub-mobile{font-size:12px}}
+@media(min-width:761px) and (max-width:875px){body[data-orbit] .ed-head>nav{gap:14px;font-size:14px}body[data-orbit] .ed-head{gap:10px;padding-inline:3.5vw}}
