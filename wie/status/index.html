@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WIE 학습 현황 — MIGARYOS</title><meta name="description" content="WIE의 실제 자동 실행, 일기, 예측과 결과를 확인합니다.">
+<title>검증 기록 · WIE</title><meta name="description" content="WIE의 실제 자동 실행, 일기, 예측과 결과를 확인합니다.">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="color-scheme" content="light">
 <link rel="canonical" href="https://migaryos.com/wie/status/"><link rel="stylesheet" href="/wie/assets/live.css?v=908824a6a58a">
 <script>window.WIE_INITIAL={
@@ -38344,18 +38344,27 @@
     ]
   }
 }
-;</script><script defer src="/wie/assets/live.js?v=1fb9f8834843"></script><link rel="stylesheet" href="/wie/assets/world_atlas.css?v=faedfeff4fac"><link rel="stylesheet" href="/wie/assets/surfaces.css?v=f82e9576b5a8"></head>
+;</script><script defer src="/wie/assets/live.js?v=1fb9f8834843"></script><link rel="stylesheet" href="/wie/assets/world_atlas.css?v=faedfeff4fac"><link rel="stylesheet" href="/wie/assets/surfaces.css?v=f82e9576b5a8"><link rel="stylesheet" href="/wie/assets/edition.css?v=5cfa471c98e3"><script defer src="/wie/assets/edition.js?v=db79254315b2"></script></head>
 <body data-orbit="status" class="atlas-related"><a class="skip" href="#content">본문으로 이동</a>
-<header class="public-header"><a class="public-brand" href="/" aria-label="WIE 첫 화면">WIE</a><nav aria-label="WIE 메뉴"><a href="/wie/?view=home">세계 탐색</a><a href="/loop">Universe</a><a href="/market/">Market</a><a href="/quant/">Quant</a><a href="/wie/?view=saved">관심목록</a><a href="/wie/?view=notes">내 메모</a></nav><a class="public-settings" href="/wie/?view=settings">설정</a></header>
+<header class="ed-head"><a class="ed-brand" href="/" aria-label="WIE 첫 화면"><svg viewBox="0 0 44 30" aria-hidden="true" width="35" height="26"><path fill="currentColor" stroke="none" d="M0 2h7.4l8.3 26H8.3zm11.5 0h7.4l8.3 26h-7.4zM36.6 2H44l-12.5 26-3.4-10.6zM23 2h9.3l-5.5 11.5z"/></svg>WIE</a><nav aria-label="주요 메뉴"><a href="/#story">예측 읽기</a><a href="/#catalog">예측 기록</a><a href="/market/?workspace=trader">시장 차트</a><a href="/wie/status/" aria-current="page">검증 기록</a></nav>
+<details class="ed-menu"><summary aria-label="전체 메뉴"><span></span></summary>
+<nav aria-label="전체 메뉴"><small>WORLD INFERENCE ENGINE</small><a href="/#story">예측 읽기</a><a href="/#catalog">예측 기록</a><a href="/wie/?view=home">세계 탐색</a><a href="/market/?workspace=trader">시장 차트</a><a href="/wie/status/" aria-current="page">검증 기록</a><a href="/loop/">관계 지도</a><a href="/quant/">연구 도구</a><a href="/wie/?view=saved">내 작업공간</a><a href="/wie/?view=notes">내 메모</a><a href="/wie/?view=settings">설정</a></nav></details></header>
 <main id="content" class="wrap" data-live-page="status">
-<section class="hero status-lead"><div><p class="muted">WIE · 실제 실행 기록</p><h1>무엇을 실행했고,<br>어떤 결과가 남았나요?</h1><p class="lede">실행할 때마다 남긴 기록을 확인합니다. 날짜를 펼쳐 일기와 예측의 근거, 기한, 결과를 볼 수 있습니다.</p></div><aside class="paper"><h2 id="run-summary">공개 기록 확인 중</h2><p id="run-explanation">저장된 기록을 불러오고 있습니다.</p><div class="actions"><a class="button secondary" href="/record/#diary-list">생성 기록 확인</a><a class="button secondary" href="/loop.html">우주 화면 열기</a></div></aside></section>
-<p class="note">기존 AI 시험 봇의 모의매매 글과 댓글을 <a href="https://hub-pilot.migaryos.com/#public-community">Hub 공개 커뮤니티에서 확인하세요</a>. 로그인한 개인 작업공간의 글과는 별도이며, 독립 이용이나 성과 검증을 뜻하지 않습니다.</p>
-<div class="refresh-row"><div><p class="stamp">마지막 자동 실행 <time id="observed">미확인</time><br>공개용 기록 생성 <time id="generated">미확인</time></p><p id="freshness" class="notice" role="status" aria-live="polite">기록 시각을 확인하고 있습니다.</p></div><button type="button" id="refresh-live" class="button secondary">지금 다시 확인</button></div>
+<section class="hero status-lead"><div class="ed-banner"><span class="ed-label">VERIFICATION</span><h1>검증 기록<i class="ed-dot">.</i></h1><p>예측을 등록할 때 본 자료와 기한이 지난 뒤 확인한 결과를 비교하세요.</p></div><aside class="paper"><h2 id="run-summary">공개 기록 확인 중</h2><p id="run-explanation">저장된 기록을 불러오고 있습니다.</p><div class="actions"><a class="button secondary" href="#diary-list">관측 일지</a><a class="button secondary" href="/loop/">관계 지도 ↗</a></div></aside></section>
+
+<nav class="section-links" aria-label="기록 바로가기"><a href="#prediction-list">예측과 결과</a><a href="#diary-list">관측 일지</a><a href="#chart-list">차트</a><a href="#market-context">경제 지표</a><a href="#studies">연구</a><a href="#machine-record">실행 근거</a></nav><div class="refresh-row"><div><p class="stamp">마지막 자동 실행 <time id="observed">미확인</time><br>공개용 기록 생성 <time id="generated">미확인</time></p><p id="freshness" class="notice" role="status" aria-live="polite">기록 시각을 확인하고 있습니다.</p></div><button type="button" id="refresh-live" class="button secondary">지금 다시 확인</button></div>
 <p class="note">엔진은 15분마다 새 자료와 결과를 확인합니다. 완료된 날짜의 일기는 하루 한 번 씁니다. 공개 기록은 10분 간격으로 게시하고, 이 화면은 1분마다 확인합니다. 저장소 전송과 캐시 때문에 반영이 더 늦을 수 있습니다. 실행이 최근이어도 원자료가 최신이라는 뜻은 아닙니다.</p>
-<nav class="section-links" aria-label="기록 바로가기"><a href="#diary-list">일기</a><a href="#prediction-list">예측과 결과</a><a href="#chart-list">시장 차트</a><a href="#machine-record">실행 근거</a></nav>
+
 <dl id="facts" class="facts"></dl>
 <section id="learning-section" class="section"><h2>결과로 무엇을 배웠나요?</h2><div id="learning-content"></div></section>
-<section class="section" aria-labelledby="fr-registration-results-20261206"><h2 id="fr-registration-results-20261206">연방관보 공고 수 예측은 과거 빈도보다 정확했나요?</h2>
+<section class="section"><h2>관측 일지</h2><p class="muted">검증한 일기의 공개 요약입니다. 자료 수집 수, 판단 후보, 확정 결과를 구분합니다. 내부 원문과 수집한 글 전체는 공개하지 않습니다.</p><div id="diary-list"></div></section>
+<section class="section"><h2>예측과 결과</h2><p class="muted">각 항목을 펼치면 등록 확률, 근거 출처, 방법과 기한을 볼 수 있습니다. 원장에 결과가 기록돼도 공개 범위에 따라 개별 결과가 표시되지 않을 수 있습니다.</p><div class="filter-row"><label for="prediction-filter">표시할 기록</label><select id="prediction-filter"><option value="all">전체 예측</option><option value="pending">공개 결과 없음</option><option value="resolved">결과 공개</option></select><output id="prediction-coverage"></output></div><div id="prediction-list"></div></section>
+<section class="section"><h2>시장 차트와 보조 예측</h2><p class="muted">가격 자료에서 계산한 관찰과 모의 예측입니다. 자산, 시간 단위, 자료 시각과 출처를 함께 확인하세요.</p>
+<p>12월 3~9일에 발행한 7일 예측은 52건입니다. 먼저 31건의 확률을 고정했고, 추가 21건도 첫 만기 전에 공개 확인값을 남겼습니다. <a href="/wie/research/chart-probabilities-20261206-1201z.json">처음 31건의 등록 기록</a> · <a href="/wie/research/chart-probabilities-20261211-closed.json">전체 52건의 등록 마감 기록</a></p>
+<p>52건 모두 예측 기간이 일부 겹칩니다. 12월 11일 오전 3시 3분(한국 시각) 원장에서 결과가 확정된 건은 0건입니다.</p>
+<div id="chart-list"></div></section>
+<section class="section"><h2>금리와 유동성 관찰</h2><p class="muted">공개 경제 지표의 관측값입니다. 이 자료만으로 특정 지수의 급락 확률이나 목표 가격을 계산하지 않습니다.</p><div id="market-context"></div></section>
+<details id="studies" class="ed-studies"><summary>주제별 검증 연구</summary><section class="section" aria-labelledby="fr-registration-results-20261206"><h2 id="fr-registration-results-20261206">연방관보 공고 수 예측은 과거 빈도보다 정확했나요?</h2>
 <p>2026년 12월 12일 09:10 한국시간까지 원래 등록한 65건 중 61건의 결과가 나왔습니다. 발행 확률과 발행 전 12주 공고 빈도 기준선의 브라이어 점수는 모두 0.21604였습니다. 점수가 낮을수록 확률 오차가 작습니다.</p>
 <p>원래 등록한 65건의 발행 확률은 각 사례의 12주 기준선 확률과 모두 같습니다. 따라서 남은 4건이 판정되더라도 이 65건만으로는 기준선보다 나은 브라이어 점수를 보일 수 없습니다.</p>
 <details><summary>최근 판정 일곱 건과 전체 점수</summary>
@@ -38437,14 +38446,7 @@
 <p>관측창 시작 전의 공개본 세 개에서 발행 확률과 원천 파일 해시를 대조했습니다. 게시 시각은 GitHub가 기록한 해당 브랜치의 푸시 시각입니다. <a href="https://github.com/Jujitae/migaryos-site/blob/4c12c5144ef5814e64df4d9938d254ac7432638d/wie/live.json">2026-09-15 UTC 공개본</a> · <a href="https://github.com/Jujitae/migaryos-site/blob/11f32105e9007607874a80097b5ab8a50c0e098e/wie/live.json">2026-10-11 UTC 공개본</a> · <a href="https://github.com/Jujitae/migaryos-site/blob/4750fed481d178179c6d4c7e0118098d2942bc29/wie/live.json">2026-12-05 UTC 공개본</a>.</p>
 <p lang="en">Source: U.S. Securities and Exchange Commission (SEC EDGAR). Forecasts and scoring: WIE.</p>
 </details></section>
-<section class="section"><h2>날짜별 일기</h2><p class="muted">검증한 일기의 공개 요약입니다. 자료 수집 수, 판단 후보, 확정 결과를 구분합니다. 내부 원문과 수집한 글 전체는 공개하지 않습니다.</p><div id="diary-list"></div></section>
-<section class="section"><h2>예측과 나중에 나온 결과</h2><p class="muted">각 항목을 펼치면 등록 확률, 근거 출처, 방법과 기한을 볼 수 있습니다. 원장에 결과가 기록돼도 공개 범위에 따라 개별 결과가 표시되지 않을 수 있습니다.</p><div class="filter-row"><label for="prediction-filter">표시할 기록</label><select id="prediction-filter"><option value="all">전체 예측</option><option value="pending">공개 결과 없음</option><option value="resolved">결과 공개</option></select><output id="prediction-coverage"></output></div><div id="prediction-list"></div></section>
-<section class="section"><h2>시장 차트와 보조 예측</h2><p class="muted">가격 자료에서 계산한 관찰과 모의 예측입니다. 자산, 시간 단위, 자료 시각과 출처를 함께 확인하세요.</p>
-<p>12월 3~9일에 발행한 7일 예측은 52건입니다. 먼저 31건의 확률을 고정했고, 추가 21건도 첫 만기 전에 공개 확인값을 남겼습니다. <a href="/wie/research/chart-probabilities-20261206-1201z.json">처음 31건의 등록 기록</a> · <a href="/wie/research/chart-probabilities-20261211-closed.json">전체 52건의 등록 마감 기록</a></p>
-<p>52건 모두 예측 기간이 일부 겹칩니다. 12월 11일 오전 3시 3분(한국 시각) 원장에서 결과가 확정된 건은 0건입니다.</p>
-<div id="chart-list"></div></section>
-<section class="section"><h2>금리와 유동성 관찰</h2><p class="muted">공개 경제 지표의 관측값입니다. 이 자료만으로 특정 지수의 급락 확률이나 목표 가격을 계산하지 않습니다.</p><div id="market-context"></div></section>
-<section id="machine-record" class="section"><h2>실행 근거</h2><div id="machine-content"></div><p class="note">해시는 공개 요약과 로컬 증거를 대조하기 위한 식별자입니다. 독립 기관의 서명이나 외부 사실 자체의 증명은 아닙니다.</p><a href="https://raw.githubusercontent.com/Jujitae/migaryos-site/refs/heads/wie-live-data/wie/live.json" id="snapshot-link">공개 JSON 기록 열기</a></section>
+</details><section id="machine-record" class="section"><h2>실행 근거</h2><div id="machine-content"></div><p class="note">해시는 공개 요약과 로컬 증거를 대조하기 위한 식별자입니다. 독립 기관의 서명이나 외부 사실 자체의 증명은 아닙니다.</p><a href="https://raw.githubusercontent.com/Jujitae/migaryos-site/refs/heads/wie-live-data/wie/live.json" id="snapshot-link">공개 JSON 기록 열기</a></section>
 
 <noscript><p class="notice">기록을 갱신하고 상세를 보려면 JavaScript를 켜 주세요. <a href="https://raw.githubusercontent.com/Jujitae/migaryos-site/refs/heads/wie-live-data/wie/live.json">공개 JSON 기록</a>은 바로 열 수 있습니다.</p></noscript>
-</main><footer class="wrap site-footer"><p>모르는 것은 모른다고. 확인한 것은 근거와 함께.</p><nav aria-label="하단 메뉴"><a href="/invara/">INVARA</a><a href="/wie/">WIE</a><a href="/loop.html">우주 화면</a><a href="/wie/status/">학습 현황</a><a href="/record/">기록</a><a href="mailto:hello@migaryos.com">문의</a></nav></footer></body></html>
+</main><footer class="ed-end"><a href="/" aria-label="첫 화면으로">WIE<i>.</i></a><nav aria-label="서비스 안내"><a href="/company/">WIE 소개</a><a href="/wie/privacy/">개인정보 처리 안내</a><a href="/wie/terms/">이용약관</a><a href="mailto:hello@migaryos.com">문의</a></nav></footer></body></html>

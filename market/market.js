@@ -239,7 +239,7 @@ export function boot(window) {
   const workspace = window.WIEWorkspace.createWorkspace({fetchImpl:window.fetch.bind(window),staticOnly,
     onChange(){if(applyPersona())renderSelected();renderCatalogue();renderWatchlist();searchBox?.update();}});
   const params = new URLSearchParams(window.location.search || '');
-  const personas={trader:'Trader · 시장 관측',research:'Research · 근거와 예측',risk:'Risk / Strategy · 거시와 위험'};
+  const personas={trader:'시장 관측',research:'근거와 예측',risk:'거시와 위험'};
   const explicitPersona=Object.hasOwn(personas,params.get('workspace'))?params.get('workspace'):null;
   let activePersona=explicitPersona||'research',defaultScope,personaOrigin=explicitPersona?'URL에서 선택한 화면':'기본 화면';
   const requested = params.get('entity') || params.get('symbol');
@@ -287,7 +287,9 @@ export function boot(window) {
     const state = snapshotState(snapshot);
     if (state === 'BLOCK') return '공개 기록 검증 실패 (BLOCK) · WIE 배지를 표시하지 않습니다';
     const aged = Date.now() - Date.parse(snapshot.observed_at) > Number((snapshot.freshness || {}).stale_after_seconds || 7200) * 1000;
-    return (aged || state === 'STALE' ? '오래된 기록 (stale) · ' : '최근 기록 · ') + '마지막 실행 ' + snapshot.observed_at + ' · 실시간이 아닙니다';
+    const at = Date.parse(snapshot.observed_at);
+    const when = Number.isFinite(at) ? new Date(at + 32400000).toISOString().slice(0,19).replace('T',' ') + ' KST' : '시각 미확인';
+    return (aged || state === 'STALE' ? '오래된 기록 · ' : '최근 기록 · ') + '마지막 실행 ' + when + ' · 실시간 시세 아님';
   }
 
   function renderCatalogue() {
@@ -342,7 +344,7 @@ export function boot(window) {
   function renderSelected() {
     if(!selected||unknownSymbol){
       disposeChart();
-      $('sel-name').textContent='대상을 확인할 수 없습니다.';$('sel-coverage').textContent='등록되지 않았거나 여러 대상과 겹치는 이름·코드입니다. 검색 후보에서 정확한 대상을 선택해 주세요.';
+      $('sel-coverage').removeAttribute('title');$('sel-name').textContent='대상을 확인할 수 없습니다.';$('sel-coverage').textContent='등록되지 않았거나 여러 대상과 겹치는 이름·코드입니다. 검색 후보에서 정확한 대상을 선택해 주세요.';
       for(const id of ['widgets','forecast-lane','signals','chart-metadata','market-performance','market-seasonality','risk-observations'])$(id)?.replaceChildren();
       if($('sel-universe'))$('sel-universe').href='/wie/';renderPersona();say('선택 대상을 확인할 수 없어 다른 대상의 자료를 표시하지 않습니다.');return;
     }
@@ -352,10 +354,12 @@ export function boot(window) {
     $('sel-name').textContent = selected.name + ' (' + selected.id + ')';
     renderPersona();renderMetadata(row);renderPriceStatistics(row);renderRisk(rows);
     const evidenceText = {active: '있음', restricted: '있음 · 권리 제한', none: '없음', unknown: '확인 불가'}[row.coverage.evidence] || row.coverage.evidence;
+    const auditText = ({none:'없음',unknown:'확인 전'})[row.coverage.outcome_audit] || row.coverage.outcome_audit || '확인 전';
+    const coverageText = row.coverage.status === 'NOT_COVERED' ? '현재 예측 범위 밖' : row.coverage_label;
     $('sel-coverage').textContent = row.coverage.status === 'UNAVAILABLE'
-      ? 'WIE 판단 상태: 확인 불가 · ' + freshnessText()
-      : 'WIE 판단 상태: ' + row.coverage_label + ' (' + row.coverage.status + ')' + (row.in_first_coverage ? ' · 첫 커버리지 대상' : ' · 첫 커버리지 대상 아님')
-        + ' · 시장 자료 ' + (row.market_data === 'available' ? '있음' : '없음') + ' · 근거 ' + evidenceText + ' · 결과 감사 ' + row.coverage.outcome_audit + ' · ' + freshnessText();
+      ? '판단 자료를 확인할 수 없습니다. ' + freshnessText()
+      : coverageText + ' · 시장 자료 ' + (row.market_data === 'available' ? '있음' : row.market_data === 'unknown' ? '확인 전' : '없음') + ' · 근거 ' + evidenceText + ' · 결과 검증 ' + auditText;
+    $('sel-coverage').title = row.coverage.status + (row.in_first_coverage ? ' · 첫 커버리지 대상' : ' · 첫 커버리지 대상 아님');
     const widgets = $('widgets');
     disposeChart();
     widgets.replaceChildren();
@@ -433,7 +437,7 @@ export function boot(window) {
       const dl = el('dl');
       for (const [k, v] of [['발행 시각', e.issued_at], ['기한', e.expires_at], ['결과', e.outcome_label || '아직 기록 없음'], ['결과 관측 시각', e.observed_at || '—']]) { dl.append(el('dt', k), el('dd', v || '—')); }
       d.append(dl);
-      const a = el('a', '우주 화면에서 이 기록 보기'); a.href = e.locator.route + '#focus=' + e.locator.focus; d.append(a);
+      const a = el('a', '관계 지도에서 이 기록 보기'); a.href = e.locator.route + '#focus=' + e.locator.focus; d.append(a);
 
       if (e.source) { const s = el('a', '근거 출처'); s.href = e.source; s.target = '_blank'; s.rel = 'noopener noreferrer'; d.append(s); }
       for(const credit of e.attributions)d.append(el('small',credit));
@@ -447,15 +451,15 @@ export function boot(window) {
     if (!row.analyses.length && !row.latest_observation && !row.restricted) signals.append(el('p', 'MIGARYOS 자체 신호가 없습니다. 신호 부재는 판단이 아닙니다.', 'muted'));
     for (const a of row.analyses) {
       const p = el('p', a.timeframe + ' · ' + a.summary + ' ');
-      const link = el('a', '우주 화면에서 보기'); link.href = '/loop.html#focus=' + encodeURIComponent(a.id); p.append(link); signals.append(p);
+      const link = el('a', '관계 지도에서 보기'); link.href = '/loop.html#focus=' + encodeURIComponent(a.id); p.append(link); signals.append(p);
       for(const credit of a.attributions)signals.append(el('small',credit));
     }
     const universe = $('sel-universe');
     if (universe) universe.href = '/wie/?entity='+encodeURIComponent(selected.entity_id);
     try { params.set('symbol',selected.id);if(selected.entity_id)params.set('entity',selected.entity_id);else params.delete('entity');window.history.replaceState(null, '', '?'+params.toString()+(window.location.hash||'')); } catch { /* ignore */ }
-    if (unknownSymbol) say('카탈로그에 없는 대상 "' + unknownSymbol.slice(0, 40) + '" 입니다. 종목이 없는 국가·사건·거시 주제는 우주 화면과 거시 관측에서 봅니다. 대신 ' + selected.name + '을(를) 표시합니다.');
+    if (unknownSymbol) say('카탈로그에 없는 대상 "' + unknownSymbol.slice(0, 40) + '" 입니다. 종목이 없는 국가·사건·거시 주제는 관계 지도과 거시 관측에서 봅니다. 대신 ' + selected.name + '을(를) 표시합니다.');
     else if (!snapshot || snapshotState(snapshot) === 'BLOCK') say('선택: ' + selected.name + ' · ' + freshnessText());
-    else say('선택: ' + selected.name + ' · ' + row.coverage_label + (row.in_first_coverage ? ' · 첫 커버리지 대상' : '') + ' · ' + freshnessText());
+    else say(freshnessText());
   }
 
   function fields(parent,values){const dl=el('dl',undefined,'market-metadata');for(const [label,value] of values)dl.append(el('dt',label),el('dd',known(value)));parent.append(dl);}
@@ -506,7 +510,7 @@ export function boot(window) {
       const value=row.latest_observation;box.append(el('h4',row.name));box.append(el('p',value?
         `${value.value} ${value.units||''} · 관측일 ${value.data_date||'UNKNOWN'}`:row.restricted?'RIGHTS_RESTRICTED · 공개 표시 권리 확인이 필요합니다.':'NO_DATA · 허용된 거시 관측값이 없습니다.'));
       for(const credit of value?.attributions||[])box.append(el('small',credit));
-      const link=el('a','거시 기록과 출처 확인');link.href='/record/#market-context';box.append(link);
+      const link=el('a','거시 기록과 출처 확인');link.href='/wie/status/#market-context';box.append(link);
     }
     if(!rows.some(item=>item.asset_class==='economy'||item.asset_class==='gov_bond'))box.append(el('p','NO_DATA · 등록된 거시 대상이 없습니다.'));
   }

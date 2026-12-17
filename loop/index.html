@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MIGARYOS — Evidence Loop</title>
+<title>관계 지도 · WIE</title>
 <link rel="icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221000%22%20height%3D%221000%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23111214%22%2F%3E%0A%3Crect%20x%3D%2219.000%22%20y%3D%2221.500%22%20width%3D%2250.000%22%20height%3D%2231.000%22%20rx%3D%2215.500%22%20ry%3D%2215.500%22%20fill%3D%22none%22%20stroke%3D%22%23F6F3ED%22%20stroke-width%3D%2210.500%22%20stroke-linejoin%3D%22round%22%20transform%3D%22rotate%28-22%2044.000%2037.000%29%22%2F%3E%0A%3Crect%20x%3D%2231.000%22%20y%3D%2247.500%22%20width%3D%2250.000%22%20height%3D%2231.000%22%20rx%3D%2215.500%22%20ry%3D%2215.500%22%20fill%3D%22none%22%20stroke%3D%22%23F6F3ED%22%20stroke-width%3D%2210.500%22%20stroke-linejoin%3D%22round%22%20transform%3D%22rotate%2822%2056.000%2063.000%29%22%2F%3E%0A%3C%2Fsvg%3E">
 <style>
 /* ============================================================================
@@ -10878,8 +10878,8 @@ window.WIE_SOURCE_RIGHTS={
 #panel{top:154px;width:min(480px,calc(100vw - 32px));padding:16px;max-height:calc(100dvh - 225px);border-radius:2px;background:#0e1722;font-size:13px}
 #panel h4{font-size:20px;margin:26px 0 8px}#panel p{font-size:13px;line-height:1.6}#panel .sc,#panel .story-limit{font-size:11px}#panel .story-section{margin:16px 0;padding-top:12px;border-top:1px solid #2b3c4e}#panel h5{font-size:12px;color:#69d6df}#panel .story-times{display:grid;grid-template-columns:104px minmax(0,1fr);padding:10px 0;gap:5px}#panel .story-times dt{font-size:11px;margin:0}#panel .story-times dd{font-size:12px;text-align:right;overflow-wrap:anywhere}#panel .story-button{font-size:12px;min-height:36px;padding:8px;margin:6px 0;border-radius:2px}#panel .wc-chip{border-radius:2px}#panel a{font-size:12px;min-height:34px;padding:6px 0}#panel .world-chat input,#panel .world-chat button[type=submit]{font-size:12px;border-radius:2px}#route-links{gap:10px;border-radius:2px}#route-links a,#route-links button{font-size:12px}
 @media(max-width:720px){#cN .counters{margin-top:95px}#world-navigation-search{top:66px;right:14px;left:14px;width:auto;padding:6px 8px}#world-navigation-search input{min-height:44px}#panel{top:157px;right:14px;max-height:calc(100dvh - 268px);padding:12px}#panel .story-button,#panel a{min-height:44px}#route-links{overflow-x:auto;justify-content:flex-start;white-space:nowrap}#route-links a,#route-links button{flex-shrink:0}}
-</style><link rel="stylesheet" href="/wie/assets/surfaces.css?v=f82e9576b5a8"></head>
-<body data-orbit="map" data-world-delivery="STATIC_READ_ONLY"><button id="record-exit" type="button" hidden>조작 버튼 다시 보기</button><nav id="route-links" aria-label="화면 이동"><a href="/" aria-label="WIE 첫 화면">WIE</a><button id="stories-open" type="button">별의 기록 보기</button><a href="/wie/?view=home">세계 탐색</a><a href="/market/">Market</a><a href="/quant/">Quant</a><a href="/wie/status/">학습·실행 현황 →</a></nav>
+</style><link rel="stylesheet" href="/wie/assets/surfaces.css?v=f82e9576b5a8"><link rel="stylesheet" href="/wie/assets/edition.css?v=5cfa471c98e3"></head>
+<body data-orbit="map" data-world-delivery="STATIC_READ_ONLY"><button id="record-exit" type="button" hidden>조작 버튼 다시 보기</button><nav id="route-links" aria-label="화면 이동"><a class="ed-brand" href="/" aria-label="WIE 첫 화면"><svg viewBox="0 0 44 30" aria-hidden="true" width="35" height="26"><path fill="currentColor" stroke="none" d="M0 2h7.4l8.3 26H8.3zm11.5 0h7.4l8.3 26h-7.4zM36.6 2H44l-12.5 26-3.4-10.6zM23 2h9.3l-5.5 11.5z"/></svg>WIE</a><button id="stories-open" type="button">기록 목록</button><a href="/wie/?view=home">세계 탐색</a><a href="/wie/status/">검증 기록</a></nav>
 <div id="world-navigation-search" class="workspace-shell"><form id="universe-search-form" class="workspace-search" role="search"><label for="universe-search">대상 · 기록 검색</label><input id="universe-search" type="search" maxlength="200" placeholder="이름, 코드, 주제로 찾기"><div id="universe-search-candidates"></div></form></div>
 <div id="stage" class="t-nebula">
   <canvas id="gl"></canvas>
@@ -10888,8 +10888,8 @@ window.WIE_SOURCE_RIGHTS={
   <!-- NEBULA chrome -->
   <div class="chrome" id="cN">
     <div class="pills">
-      <div class="pill act" data-ctx="business">Loop · 판단</div>
-      <div class="pill" data-ctx="personal">Machine · 자료</div>
+      <div class="pill act" data-ctx="business">판단</div>
+      <div class="pill" data-ctx="personal">자료</div>
     </div>
     <div class="brief"><span id="briefTxt">MEASURED</span></div>
     <div class="counters">
@@ -10908,7 +10908,7 @@ window.WIE_SOURCE_RIGHTS={
     <div class="cmd" id="cmdBar"><div class="dot"></div>
       <div class="txt"><span id="cmdTxt"></span><span class="car" id="cmdCar"></span></div>
       <input id="cmdIn" type="text" autocomplete="off" spellcheck="false"
-             aria-label="ask the ledger">
+             aria-label="기록에 질문하기">
       <div class="kbd">↵</div></div>
   </div>
 
@@ -10939,8 +10939,8 @@ window.WIE_SOURCE_RIGHTS={
 
   <div id="panel" role="region" aria-label="기록 설명" aria-hidden="true" inert><button id="story-close" type="button">닫기</button><h4 id="pTitle"></h4><div class="sc" id="pSub"></div><div id="pRows"></div></div>
 
-  <!-- dev controls -->
-  <div id="hud">
+  
+  <details id="hud"><summary>화면 설정</summary>
     <div class="grp"><label>화면</label>
       <button class="btn act" data-theme="nebula">성운</button>
       <button class="btn" data-theme="const">별자리</button></div>
@@ -10956,7 +10956,7 @@ window.WIE_SOURCE_RIGHTS={
       <button class="btn act" data-q="1">자동</button>
       <button class="btn" data-q="1.6">선명하게</button></div>
     <div class="meta"><b id="fps">–</b> fps · <b id="pcount">0</b> particles · <b id="ncount">0</b> nodes</div>
-  </div>
+  </details>
   <div id="hint">밝은 별을 누르면 기록을 읽을 수 있습니다.<br>끌어서 회전 · 스크롤로 확대 · 아래에서 기록 목록 보기</div>
 </div>
 

@@ -135,7 +135,7 @@ export function inputIdentityFor(request, instrument = null, pairInstrument = nu
     };
   }
   const first = symbolOf(instrument) || '선택되지 않음';
-  const second = request?.family === 'stat-arb' ? ` · pair ${symbolOf(pairInstrument) || '두 번째 listing 필요'}` : '';
+  const second = request?.family === 'stat-arb' ? ` · pair ${symbolOf(pairInstrument) || '두 번째 종목 필요'}` : '';
   return {label: `${first}${second} · ${clean(metadata.exchange) || '—'}`, note: ''};
 }
 
@@ -197,7 +197,7 @@ function boot() {
     const source = rawSource();
     const box = byId('quant-target-summary');
     if (!state.target || !source.entity_id) {
-      box.className = 'quant-card empty'; box.innerHTML = '<strong>대상을 선택하세요</strong><span>검색 결과에서 정확한 listing을 골라야 연구 요청에 신원이 들어갑니다.</span>'; return;
+      box.className = 'quant-card empty'; box.innerHTML = '<strong>대상을 선택하세요</strong><span>검색 결과에서 거래소와 종목을 선택하세요.</span>'; return;
     }
     const name = clean(source.name) || clean(state.target.name) || selectedSymbol();
     box.className = 'quant-card selected';
@@ -209,7 +209,7 @@ function boot() {
     selector.hidden = state.family !== 'stat-arb';
     if (state.family !== 'stat-arb') return;
     const source = sourceOf(state.pairTarget); const box = byId('quant-pair-summary');
-    if (!state.pairTarget || !source.entity_id) { box.className = 'quant-card empty'; box.innerHTML = '<strong>두 번째 listing을 선택하세요</strong><span>stat-arb는 서로 다른 두 심볼의 paired-prices가 필요합니다.</span>'; return; }
+    if (!state.pairTarget || !source.entity_id) { box.className = 'quant-card empty'; box.innerHTML = '<strong>두 번째 종목을 선택하세요</strong><span>통계적 차익거래는 서로 다른 두 종목의 조합ed-prices가 필요합니다.</span>'; return; }
     box.className = 'quant-card selected'; box.innerHTML = `<strong>${escapeHtml(source.name || sourceOf(state.pairTarget).name || symbolOf(state.pairTarget))} · ${escapeHtml(source.symbol || symbolOf(state.pairTarget))}</strong><span>${escapeHtml(source.exchange || '거래소 미확인')} · ${escapeHtml(source.currency || '통화 미확인')}</span><small>canonical entity · ${escapeHtml(source.entity_id)}</small>`;
   }
 
