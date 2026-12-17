@@ -38,11 +38,12 @@ const iso = x => {
   if (!Number.isFinite(+dt) || dt.toISOString().slice(0,19) !== x.slice(0,19)) throw Error('clock');
   return x.slice(0,19) + '.' + x.slice(19,-1).slice(1).padEnd(6,'0');
 };
+class EarlierPublication extends Error {}
 function verify(v) {
   const good = value => { if (!value) throw Error('invalid'); };
   good(v && v.status === 'VERIFIED' && v.schema === 'wie.observatory/1' && typeof v.source_gaps === 'boolean');
   const stamp=iso(v.issued), observed=iso(v.observed), end=iso(v.valid_until);
-  good(stamp>=issued && observed>=latestObservation && observed<=stamp && stamp<end && Date.parse(v.issued)<=Date.now()
+  good(observed<=stamp && stamp<end && Date.parse(v.issued)<=Date.now()
     && Date.parse(v.valid_until)>Date.now() && Date.parse(v.valid_until)-Date.parse(v.observed)<=7200000);
   const hex=x=>typeof x==='string' && /^[0-9a-f]{64}$/.test(x);
   good(hex(v.snapshot) && Array.isArray(v.items) && v.items.length<=5000);
@@ -63,11 +64,21 @@ function verify(v) {
       good(Array.isArray(r.credits) && r.credits.every(t=>typeof t==='string'));
     }
   }
+  if(stamp<issued || observed<latestObservation)throw new EarlierPublication('invalid clock order');
   return stamp;
 }
+
+// Reuse a reading session only when the entire verified view is identical.
+// Map entries (including scores and follow-ups) disappear in plain JSON.stringify.
+// Their insertion order may depend on asynchronous evidence checks.
+function readingKey({issued,snapshot,...view}){
+  return JSON.stringify(view,(_,x)=>x instanceof Map ?
+    [...x].sort(([a],[b])=>a<b?-1:a>b?1:0) : x);
+}
+let refreshPublication;
 function reset(reason) {
   clearTimeout(timer);
-  running?.abort(); running=null; current='';deadline=0;
+  running?.abort(); running=null; refreshPublication=null; current='';deadline=0;
   for(const modal of document.querySelectorAll('dialog[open]')) modal.close();
   document.body.replaceChildren(gate);
   document.body.className='';gate.hidden=false;prompt.textContent=reason;
@@ -422,13 +433,16 @@ async function refresh(){
     const data=await res.text();
     if(data.length>4194304)throw Error('size');
     const value=await readPublic(data);
-    const body=JSON.stringify(value);
     if(serial!==generation || document.hidden)return;
     if(ctrl.signal.aborted)throw Error('timeout');
     const stamp=verify(value);
     issued=stamp;latestObservation=iso(value.observed);
     if(!value.items.length){reset('현재 공개할 수 있는 예측이 없습니다.');return;}
-    if(current===body && running)return;
+    const body=readingKey(value);
+    if(current===body && running){
+      refreshPublication(value);
+      return;
+    }
     reset('공개 기록을 확인하고 있습니다.');
     current=body;
     deadline=Date.parse(value.valid_until);
@@ -439,10 +453,12 @@ async function refresh(){
     if(openingMenu)openingMenu.open=false;
     document.body.replaceChildren(shell.cloneNode(true));
     document.body.classList.add('entered');
-    mount(value,running.signal);
+    refreshPublication=mount(value,running.signal);
     if(expanded && !document.querySelector('dialog[open]'))document.getElementById('menu').click();
-  }catch{
-    if(serial===generation)reset('공개 기록을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+  }catch(error){
+    if(serial===generation)reset(error instanceof EarlierPublication ?
+      '직전에 확인한 기록보다 이른 자료가 도착해 표시를 멈췄습니다. 잠시 후 다시 확인해 주세요.' :
+      '공개 기록을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.');
   }finally{clearTimeout(slow);}
 }
 document.getElementById('again').onclick=refresh;
@@ -648,7 +664,15 @@ $('.introline span:last-child').textContent=date(archive.observed);
 $('.scope').textContent='공개 질문 '+data.length+'건  ·  결과 공개 '+resolved+'건  ·  결과 미공개 '+(data.length-resolved)+'건';
 $('.sources button:first-child').hidden=!business;
 $('.sources button:nth-child(2)').hidden=business===data.length;
-$('footer .micro').textContent='MIGARYOS  /  '+date(archive.issued).slice(0,4);
+function updatePublication({issued,snapshot}){
+ archive.issued=issued;
+ archive.snapshot=snapshot;
+ $('footer .micro').textContent='MIGARYOS  /  '+date(issued).slice(0,4);
+ const created=$('#content [data-issued]'), digest=$('#content [data-snapshot]');
+ if(created)created.textContent=fmt(issued);
+ if(digest)digest.textContent='SHA-256 '+snapshot;
+}
+updatePublication(archive);
 const pick = ['P-000037','P-000076','P-000075','P-000015'].map(get).filter(Boolean);
 for(const x of data){if(pick.length>=4)break;if(!pick.includes(x))pick.push(x);}
 function amountKo(integer){
@@ -878,11 +902,12 @@ function openRecord(id,fromScore=false,origin=id,repeat=false){
 function info(){
  $('#identifier').textContent='ARCHIVE / 01';
  $('#content').innerHTML='<h2 id="title">자료 안내</h2><p>공개 피드의 기업·정책 예측 중 표시 권리를 확인한 기록을 보여줍니다. 새 기록과 정정된 기록은 재검증을 마친 뒤 반영됩니다.</p>'+
- '<div class="stampList"><span><b>관측 시각</b>'+fmt(archive.observed)+'</span><span><b>게시본 생성 시각</b>'+fmt(archive.issued)+'</span></div>'+
+ '<div class="stampList"><span><b>관측 시각</b>'+fmt(archive.observed)+'</span><span><b>게시본 생성 시각</b><span data-issued>'+fmt(archive.issued)+'</span></span></div>'+
+ '<p>관측 시각은 예측과 판정을 확인한 때입니다. 같은 자료를 다시 게시해도 관측 시각은 그대로입니다.</p>'+
  '<h3>무엇을 대조했나요?</h3><p>기업 공시 '+business+'건과 정책 문서 '+(data.length-business)+'건입니다. 결과가 공개된 질문은 '+resolved+'건이고 나머지 '+(data.length-resolved)+'건은 결과 미공개입니다.</p>'+
  '<h3>숫자를 읽는 법</h3><p>등록 확률은 예측 당시 조건이 충족될 것으로 본 확률입니다. 적중률과는 다릅니다. 여러 질문이 같은 근거를 쓸 수 있어 결과 공개 건수를 독립 채점 표본으로 세지 않습니다.</p>'+
  (archive.source_gaps?'<h3>자료 상태</h3><p>이 판본의 수집 기록에 공백이 있습니다. 시장 차트 예측은 이 목록에 포함하지 않습니다.</p>':'')+
- '<h3>이 화면의 범위</h3><p>입자는 장식입니다. 관심 기록은 현재 판본을 보는 동안만 유지합니다.</p><div class="evidence"><h3>공개본 지문</h3><code>SHA-256 '+h(archive.snapshot)+'</code></div>';
+ '<h3>이 화면의 범위</h3><p>입자는 장식입니다. 새 관측이나 정정을 반영하거나 이 화면을 떠나면 관심 기록이 사라집니다.</p><div class="evidence"><h3>공개본 지문</h3><code data-snapshot>SHA-256 '+h(archive.snapshot)+'</code></div>';
  openDialog(detail);
 }
 function alignTabs(){
@@ -1116,5 +1141,8 @@ function openHash(){
  }else if(['#story','#catalog'].includes(location.hash)){go(location.hash);}
 }
 listen(window,'hashchange',openHash);openHash();
+return next=>{
+ if(next.issued!==archive.issued || next.snapshot!==archive.snapshot)updatePublication(next);
+};
 }
 })();
