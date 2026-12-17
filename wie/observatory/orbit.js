@@ -123,7 +123,7 @@ async function readPublic(raw){
      evidence:ref(t.source),results:outcome?t.outcome_source_refs.map(ref):[]};
  }));
  return {schema:'wie.observatory/1',status:'VERIFIED',observed:f.observed_at,issued:f.generated_at,
-   snapshot:hash,valid_until:until,source_gaps:f.operation.status==='SOURCE_GAPS',items:entries.filter(Boolean)};
+   snapshot:hash,valid_until:until,source_gaps:f.operation.status==='SOURCE_GAPS' || f.run?.status==='COMPLETE_WITH_SOURCE_GAPS',items:entries.filter(Boolean)};
 }
 
 async function refresh(){
