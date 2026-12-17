@@ -1,6 +1,35 @@
 'use strict';
 (() => {
-const gate = document.getElementById('notice'), prompt = document.getElementById('message');
+// Keep /wie/ search, login return and workspace addresses on their original origin and path.
+const workspace=document.getElementById('world-view');
+const route=new URLSearchParams(location.search);
+const inWorld=workspace && (['focus','entity','q','login'].some(k=>route.has(k)) ||
+ ['home','saved','notes','settings'].includes(route.get('view')) || /^#(?:focus=|workspace$|notes$)/.test(location.hash));
+if(inWorld){
+ const section=workspace.content.querySelector('[data-world-page]');
+ const attrs=Array.from(section.attributes);
+ const content=document.importNode(section,true);
+ document.getElementById('landing-style').remove();
+ document.title='세계 탐색 · WIE';
+ document.querySelector('link[rel=canonical]').href='https://migaryos.com/wie/?view=home';
+ document.body.replaceChildren(...Array.from(content.childNodes));
+ for(const attr of attrs)document.body.setAttribute(attr.name,attr.value);
+ for(const tag of workspace.content.querySelectorAll('link[rel=stylesheet],style')){
+   document.head.append(document.importNode(tag,true));
+ }
+ for(const stub of workspace.content.querySelectorAll('[data-module]')){
+   const script=document.createElement('script');
+   script.async=false;
+   script.src=stub.dataset.module;
+   document.head.append(script);
+ }
+ return;
+}
+if(location.pathname==='/' && location.hash==='#invara'){
+ location.replace('/company/#invara');return;
+}
+
+const gate = document.getElementById('opening') || document.getElementById('notice'), prompt = document.getElementById('message');
 const shell = document.getElementById('surface').content;
 let running, request, issued = '', latestObservation = '', deadline = 0, timer, generation = 0, current = '';
 const iso = x => {
@@ -42,6 +71,8 @@ function reset(reason) {
   for(const modal of document.querySelectorAll('dialog[open]')) modal.close();
   document.body.replaceChildren(gate);
   document.body.className='';gate.hidden=false;prompt.textContent=reason;
+  const again=gate.querySelector('#again');
+  if(again)again.hidden=reason==='공개 기록을 확인하고 있습니다.';
 }
 function stop(reason) {
   ++generation;request?.abort();reset(reason);
@@ -119,14 +150,21 @@ async function refresh(){
     deadline=Date.parse(value.valid_until);
     timer=setTimeout(()=>stop('표시 기한이 지났습니다. 최신 기록을 다시 확인해 주세요.'),Math.max(0,deadline-Date.now()));
     running=new AbortController();
-    document.body.append(shell.cloneNode(true));
-    gate.hidden=true;
+    const openingMenu=gate.querySelector('details');
+    const expanded=openingMenu?.open;
+    if(openingMenu)openingMenu.open=false;
+    document.body.replaceChildren(shell.cloneNode(true));
+    document.body.classList.add('entered');
     mount(value,running.signal);
+    if(expanded && !document.querySelector('dialog[open]'))document.getElementById('menu').click();
   }catch{
     if(serial===generation)reset('공개 기록을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.');
   }finally{clearTimeout(slow);}
 }
 document.getElementById('again').onclick=refresh;
+gate.addEventListener('click',e=>{
+  if(e.target.closest('a[href="#story"],a[href="#catalog"]') && !running && !gate.querySelector('#again')?.hidden)refresh();
+});
 window.addEventListener('pagehide',()=>stop('공개 기록을 다시 확인합니다.'));
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 document.addEventListener('visibilitychange',()=>{
@@ -261,7 +299,7 @@ function render(now){
  if(dirty){
    const paper=y>=catalog.offsetTop-90,inside=p>.31&&!paper;
    header.classList.toggle('dark',inside&&!paper);header.classList.toggle('paper',paper);
-   for(const a of $$('#head nav a'))a.toggleAttribute('aria-current',a.hash==='#story'?inside:paper);
+   for(const a of $$('#head nav a[href^="#"]'))a.toggleAttribute('aria-current',a.hash==='#story'?inside:paper);
    hero.inert=k>=.205;feature.inert=k<.81;
    $('.enter').hidden=k<.205||k>=.81;
    hero.style.opacity=first;feature.style.opacity=second;

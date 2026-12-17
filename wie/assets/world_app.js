@@ -14,10 +14,30 @@
   const time = x => x && Number.isFinite(Date.parse(x)) ? new Date(x).toLocaleString('ko-KR', {timeZoneName:'short'}) : '미확인';
   // Projection published_at is distribution time. It cannot make old or
   // undated evidence look new; typed model rows provide their own event time.
+  function viewClockText(payload,founder,now){
+    const basis=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))&&Date.parse(value)<=now?time(value):'미확인';
+    const parts=[(founder?'화면 생성 ':'공개 기록 기준 ')+basis(payload.as_of)];
+    if(payload.model){
+      if(!founder)parts.push('모델 공개 정책 평가 '+basis(payload.model.as_of));
+      // Policy reevaluation and the bounded record list do not date the full model data.
+      parts.push('모델 전체 자료 기준 미확인');
+    }
+    if(payload.valid_until)parts.push('표시 유효 기한 '+time(payload.valid_until));
+    return parts.join(' · ');
+  }
   function recordTime(record,cutoff=Infinity){for(const key of ['as_of','issued_at','reviewed_at','observed_at','recorded_at']){const value=record[key];if(typeof value==='string'&&Number.isFinite(Date.parse(value))&&Date.parse(value)<=cutoff)return value;}return null;}
   function newest(records,cutoff){const stamp=r=>{const value=Date.parse(recordTime(r,cutoff));return Number.isFinite(value)?value:-Infinity;};return records.slice().sort((a,b)=>stamp(b)-stamp(a)||(a.id<b.id?-1:a.id>b.id?1:0));}
   const conditionText = c => typeof c === 'string' ? c : c && typeof c === 'object' ? [c.entity,c.variable,c.operator,str(c.threshold),c.unit].filter(Boolean).join(' ') : '';
   const predictionText = p => [p.selector?.entity,p.selector?.variable,p.operator,str(p.threshold),p.selector?.unit].filter(Boolean).join(' ')+' · 관측 창 '+time(p.window_start)+'–'+time(p.window_end);
+  const hasIssuancePolicy = p => Object.prototype.hasOwnProperty.call(p,'issuance_policy');
+  function issuanceLabel(p){
+    if(!hasIssuancePolicy(p))return '기존 기록 · 저장 시점 미검증';
+    if(p.issuance_policy!=='post-commit-clock-v1'||p.issuance?.external_time_verified!==false)return '발행 상태 미확인';
+    return ({PENDING_COMMIT_CONFIRMATION:'발행 확인 대기',NOT_CONFIRMED_BEFORE_WINDOW:'기한 내 발행 미확인',
+      CONFIRMED_BEFORE_WINDOW:'기한 전 저장 확인 · 외부 시각 미검증'})[p.issuance?.status]||'발행 상태 미확인';
+  }
+  function issuanceHistory(p){return predictionText(p)+' · '+issuanceLabel(p)+' · '+(hasIssuancePolicy(p)?'시도 기록 ':'발행 ')+time(p.issued_at)+
+    (p.issuance_policy==='post-commit-clock-v1'&&p.issuance?.status==='CONFIRMED_BEFORE_WINDOW'?' · 저장 확인 시각 '+time(p.issuance.commit_observed_at):'');}
   const resultText = r => (r.result||'미확인')+' · 실제 값 '+(arr(r.actual_values).length?arr(r.actual_values).map(str).join(', '):'미확인')+' · '+time(r.reviewed_at||r.recorded_at)+' · '+(r.reason||'');
   const unique = rows => [...new Map(rows.filter(x => x && str(x.id)).map(x => [x.id,x])).values()];
   const claimText = claim => text(claim.statement) || [text(claim.subject),text(claim.predicate),str(claim.value),str(claim.unit)].filter(Boolean).join(' · ');
@@ -37,7 +57,7 @@
     for (const e of arr(model.events)) records.push(record(e,'event',{title:obs.get(e.observation_id)?.text || '주장이 관측된 사건',observation_ids:[e.observation_id]}));
     for (const c of arr(model.claims)) records.push(record(c,'claim',{title:claimText(c)||'내용 미기록 주장',summary:claimText(c)||obs.get(c.observation_id)?.text||'',observation_ids:[c.observation_id]}));
     for (const h of arr(model.hypotheses)) records.push(record(h,'hypothesis',{title:h.proposal ? h.proposal.cause+' → '+h.proposal.effect : h.hypothesis_id,summary:h.proposal?.mechanism || ''}));
-    for (const p of arr(model.predictions)) records.push(record(p,'prediction',{title:p.hypothesis_id || p.prediction_id,as_of:p.issued_at}));
+    for (const p of arr(model.predictions)) records.push(record(p,'prediction',{title:p.hypothesis_id || p.prediction_id,as_of:p.issued_at,...(hasIssuancePolicy(p)?{status:issuanceLabel(p)}:{})}));
     const all = unique(records).map(r=>({...r,title:str(r.title).slice(0,180)})), ids = new Set(all.map(r => r.id));
     const edges = arr(model.edges).map(e => ({...e,from:e.source,to:e.target,relation:e.type}));
     for (const r of all) for (const l of arr(r.links)) edges.push({from:r.id,to:l.to,relation:l.relation});
@@ -78,15 +98,15 @@
   const ARTIFACT_STATUS={PUBLIC:'공개 연결',PRIVATE_ONLY:'Founder 전용',MISSING:'현재 입력 없음'};
   const ARTIFACT_AVAILABILITY={CONNECTED:'현재 경로에서 확인 가능',UNAVAILABLE:'현재 공개 projection을 확인할 수 없음',NOT_PUBLISHED:'공개 발행하지 않음',NOT_PRESENT:'현재 세대에 없음'};
   const adaptiveStatus=value=>({ISSUED:'발행됨',NOT_ISSUED:'발행 거절',MISSED:'발행 창 지남',PENDING:'대기',RESOLVED:'관측 완료',UNRESOLVED:'판정 불가'}[value]||str(value)||'미확인');
-  function renderAdaptive(d,container,value,{now=Date.now,onInspect=null}={}){
+  function renderAdaptive(d,container,value,{now=Date.now,onInspect=null,displayUntil=Infinity}={}){
     if(!container)return null;container.replaceChildren();
     const el=(tag,text,cls)=>{const n=d.createElement(tag);if(text!==undefined)n.textContent=str(text);if(cls)n.className=cls;return n;};
-    const until=Date.parse(value?.valid_until),at=Date.parse(value?.as_of);
+    const until=Math.min(Date.parse(value?.valid_until),typeof displayUntil==='number'?displayUntil:NaN),at=Date.parse(value?.as_of);
     if(value?.schema!=='wie.adaptive-founder-view/1'||value.audience!=='INTERNAL_ONLY'||
        !['READY','PARTIAL_OR_REFUSED'].includes(value.status)||!Number.isFinite(until)||until<=now()||!Number.isFinite(at)||at>now()){
       container.append(el('p','현재 학습 기록의 권한·완료 근거·유효 시각을 확인할 수 없습니다. 연결을 다시 확인해 주세요.','empty'));return null;
     }
-    container.append(el('p','학습 기록 기준 '+time(value.as_of)+' · 표시 기한 '+time(value.valid_until),'muted'),
+    container.append(el('p','학습 기록 기준 '+time(value.as_of)+' · 표시 기한 '+time(new Date(until).toISOString()),'muted'),
       el('p','실제 학습과 예측 발행을 기록합니다. 성능 개선·물리적 인과·자동승격은 입증되지 않았습니다.','adaptive-boundary'));
     for(const entry of arr(value.entries).slice(0,8)){
       const projection=entry.projection;
@@ -134,10 +154,26 @@
       el('p','기존 자료 묶음 SHA-256 '+str(value.legacy_parent_manifest_sha256),'evidence-hash'));
     container.append(details);return until;
   }
+  function founderDeadline(payload,now){
+    const deadline=typeof payload?.valid_until==='string'?Date.parse(payload.valid_until):NaN;
+    if(!Number.isFinite(deadline)||deadline<=now)throw new Error('EXPIRED');
+    return deadline;
+  }
+  // The live explorer accepts explicit instants only. Date.parse by itself also
+  // accepts local times, short numeric strings and normalized invalid dates.
+  function publicInstant(value){
+    if(typeof value!=='string')return NaN;
+    const fields=/^(\d{4}-\d\d-\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.exec(value);
+    if(!fields)return NaN;
+    const day=Date.parse(fields[1]+'T00:00:00Z');
+    if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==fields[1])return NaN;
+    return Date.parse(value);
+  }
   function createApp({document:d,fetchImpl,storage=null,location={hash:''},history=root.history,eventTarget=root,founder=false,now=()=>Date.now(),setTimer=setTimeout,clearTimer=clearTimeout}={}) {
     const isAtlas=!founder&&d.body?.dataset.worldShell==='atlas';
     let atlas=null;
     const staticOnly=!founder&&d.body?.dataset.worldDelivery==='STATIC_READ_ONLY';
+    const liveAtlas=isAtlas&&!staticOnly;
     const $=id=>d.getElementById(id), el=(tag,value,cls)=>{const n=d.createElement(tag);if(value!==undefined)n.textContent=str(value);if(cls)n.className=cls;return n;};
     const append=(id,...nodes)=>{const n=$(id);if(n)n.append(...nodes);};
     const clear=id=>{const n=$(id);if(n)n.replaceChildren();};
@@ -174,20 +210,43 @@
     const workspace=founder?null:workspaceModule.createWorkspace({fetchImpl,now,setTimer,clearTimer,staticOnly,onChange:()=>renderWorkspace()});
     const session=root.crypto?.randomUUID?.() || 'guest-'+String(now())+'-'+Math.random().toString(36).slice(2);
     function status(message,cls=''){const n=$('world-status');if(n){n.textContent=message;n.className=cls;}}
-    function offerArchive(){if(founder||staticOnly)return;const n=$('world-status');if(n){const a=link('지난 공개 기록 열기','/wie/archive/');a.className='archive-link';n.append(a);}}
+    const publicFailures={
+      projection_unavailable:'지금은 공개 기록을 제공할 수 없습니다. 관측·학습 현황은 별도 화면에서 확인할 수 있습니다.',
+      limited:'요청이 많습니다. 잠시 후 다시 확인해 주세요.',
+      stale:'공개 기록의 기준 시각이 오래되어 표시를 중단했습니다.',
+      invalid:'공개 기록의 형식이나 시각을 확인할 수 없어 표시를 중단했습니다.',
+      expired:'표시 유효 기한이 지난 응답입니다. 기록을 다시 확인해 주세요.',
+      unavailable:'공개 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
+    };
+    function markReading(state){
+      evidenceState=state;
+      if(!liveAtlas)return;
+      const n=$('world-status');
+      if(n)n.dataset.wieState=state;
+      $('change-cards')?.setAttribute('aria-busy',state==='loading'?'true':'false');
+    }
+    function offerArchive(){
+      if(founder||staticOnly)return;
+      const n=$('world-status');if(!n)return;
+      const links=[['지난 공개 기록 열기','/wie/archive/']];
+      if(liveAtlas)links.unshift(['관측·학습 현황 보기','/wie/status/']);
+      for(const [label,url] of links){
+        const a=link(label,url);a.className='archive-link';n.append(el('span',' '),a);
+      }
+    }
     function link(label,url){if(staticOnly&&url.startsWith('/founder/'))return el('span',label+' · 비공개 서버에서 제공','private-unavailable');const a=el('a',label);a.href=url;return a;}
     function fieldList(parent,entries){const dl=el('dl');for(const [label,value] of entries){dl.append(el('dt',label),el('dd',value||'미확인'));}parent.append(dl);}
     function section(parent,title,values,missing){const box=el('section',undefined,'lens-section');box.append(el('h3',title));const data=arr(values).map(text).filter(Boolean);if(data.length){const ul=el('ul');for(const item of data)ul.append(el('li',item));box.append(ul);}else box.append(empty(missing));parent.append(box);return box;}
     function rows(){return view ? newest(view.records.filter(r=>(str(r.title)+' '+str(r.summary)+' '+str(r.content)+' '+str(r.symbol)).toLocaleLowerCase().includes(query.toLocaleLowerCase())),now()):[];}
-    function focus(id,move=true){if(!view?.byId.has(id))return;selected=id;if(atlas)atlas.openRecord(id);renderMap();renderLens();renderRecords();if(move){$('lens-content')?.setAttribute('tabindex','-1');$('lens-content')?.focus();}if(!founder && !isAtlas && location)location.hash='focus='+encodeURIComponent(id);}
-    function renderCards(){clear('change-cards');$('change-cards')?.setAttribute('aria-busy','false');if(!view)return;
+    function focus(id,move=true){if(closeExpiredFounder()||!view?.byId.has(id))return;selected=id;if(atlas)atlas.openRecord(id);renderMap();renderLens();renderRecords();if(move){$('lens-content')?.setAttribute('tabindex','-1');$('lens-content')?.focus();}if(!founder && !isAtlas && location)location.hash='focus='+encodeURIComponent(id);}
+    function renderCards(){clear('change-cards');if(liveAtlas&&!view)return;$('change-cards')?.setAttribute('aria-busy','false');if(!view)return;
       if(founder){const m=view.model;for(const [title,key,desc] of [['새로 연결된 사건','changed_world_candidates','검토가 필요한 변화 후보'],['경쟁하는 설명','hypotheses','등록된 인과 가설 · 미입증'],['수정된 모델','revisions','남겨진 모델 버전'],['아직 모르는 영역','unresolved_gaps','추가 관측이 필요한 질문']]){const box=el('div',undefined,'change-card');box.append(el('span',title,'change-label'),el('strong',arr(m[key]).length+'건'),el('p','현재 표시 범위 · '+desc));append('change-cards',box);}return;}
       const chosen=rows().filter(r=>r.type!=='source').slice(0,3);
       if(!chosen.length){append('change-cards',empty(query?'검색어와 맞는 공개 기록이 없습니다. 다른 주제로 찾아보세요.':'공개 가능한 변화 기록이 아직 없습니다. 자료 없음은 변화가 없었다는 뜻이 아닙니다.'));return;}
       const today=new Date(now());today.setHours(0,0,0,0);if(!recordTime(chosen[0],now())||Date.parse(recordTime(chosen[0],now()))<today.getTime())append('change-cards',el('p','오늘 시각의 새 기록이 없어 과거·시각 미확인 기록을 표시합니다.','change-summary'));
       for(const r of chosen){const b=button('',()=>focus(r.id),'change-card');b.append(el('span',TYPES[r.type]||'공개 기록','change-label'),el('strong',r.title),el('p',r.summary&&r.summary!==r.title?r.summary:'기록을 열어 관측과 근거를 확인하세요.'),el('span','기록 시각 '+time(recordTime(r,now()))+' · '+(r.status||'상태 미확인'),'change-date'));append('change-cards',b);}
     }
-    function renderMap(){clear('world-map');clear('map-relations');if(!view)return;const slice=graphSlice(view,rows(),selected,!!$('connected-only')?.checked);if(!slice.nodes.length){append('world-map',empty('현재 범위에서 연결할 수 있는 기록이 없습니다. 검색어나 공개 범위를 확인하세요.'));return;}
+    function renderMap(){if(closeExpiredFounder())return;clear('world-map');clear('map-relations');if(!view)return;const slice=graphSlice(view,rows(),selected,!!$('connected-only')?.checked);if(!slice.nodes.length){append('world-map',empty('현재 범위에서 연결할 수 있는 기록이 없습니다. 검색어나 공개 범위를 확인하세요.'));return;}
       const positions=new Map();const count=slice.nodes.length;
       // Stable rows avoid force-layout jitter; lines mean supplied relations only.
       slice.nodes.forEach((r,i)=>positions.set(r.id,{x:count===1?50:18+(i%3)*32,y:count<=3?48:16+Math.floor(i/3)*(68/Math.max(1,Math.ceil(count/3)-1))}));
@@ -200,17 +259,17 @@
       for(const e of relevant.slice(0,12)){const row=el('div',undefined,'relation-row');row.append(button(view.byId.get(e.from).title,()=>focus(e.from)),el('span','→ '+(RELATIONS[e.relation]||e.relation)+' →'),button(view.byId.get(e.to).title,()=>focus(e.to)));append('map-relations',row);}
       if(relevant.length>12)append('map-relations',el('p','연결 '+relevant.length+'건 중 12건 표시. 연결된 점을 선택해 계속 탐색하세요.','muted'));
     }
-    function renderRecords(){clear('record-list');if(!view){
+    function renderRecords(){if(closeExpiredFounder())return;clear('record-list');if(!view){
       if(isAtlas){const loading=evidenceState==='loading',expired=evidenceState==='expired';
         if($('record-count'))$('record-count').textContent=loading?'확인 중':expired?'표시 기한 지남':'현재 확인 불가';
         append('record-list',empty(loading?'공개 기록을 확인하고 있습니다.':expired?
           '표시 유효 기한이 지났습니다. 공개 기록을 다시 확인해 주세요.':
-          '공개 기록을 확인하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.'));
+          liveAtlas?publicFailures[evidenceState]:publicFailures.unavailable));
         if(!loading)append('record-list',button('공개 기록 다시 확인',()=>load()));
         if($('more-records'))$('more-records').hidden=true;
       }return;
     }const data=rows();if($('record-count'))$('record-count').textContent=(founder?'표시 범위의 검색 결과 ':'')+data.length+'건';if(!data.length)append('record-list',empty('일치하는 기록이 없습니다. 검색어를 바꾸거나 다시 불러오세요.'));for(const r of data.slice(0,limit)){const row=el('div',undefined,'record-row');const b=button('',()=>focus(r.id));b.setAttribute('aria-pressed',String(r.id===selected));b.append(el('strong',r.title),el('p',(TYPES[r.type]||r.type)+' · '+(r.status||'상태 미확인')));row.append(b,el('time',time(r.as_of||r.observed_at||r.recorded_at)));append('record-list',row);}if($('more-records'))$('more-records').hidden=data.length<=limit;}
-    function renderLens(){if(lensRecord!==selected){activeLensTab='영향과 조건';lensRecord=selected;}adaptiveLensActive=false;clear('lens-content');chatId++;if(!view||!selected)return;const r=view.byId.get(selected);if(!r)return;const rel=related(view,r),parent=$('lens-content');if(!parent)return;
+    function renderLens(){if(closeExpiredFounder())return;if(lensRecord!==selected){activeLensTab='영향과 조건';lensRecord=selected;}adaptiveLensActive=false;clear('lens-content');chatId++;if(!view||!selected)return;const r=view.byId.get(selected);if(!r)return;const rel=related(view,r),parent=$('lens-content');if(!parent)return;
       const nextQuestion=rel.hypothesis?.next_question||text(arr(rel.proposal.falsifiers)[0])||'관측 시각과 원문 근거를 확인하세요. 행동을 판단할 조건은 아직 등록되지 않았습니다.';
       const rail=$('decision-content');if(rail){rail.replaceChildren();const summary=el('section',undefined,'rail-section');
         summary.append(el('h3','현재 기록의 상태'),el('p',r.status||'판정 상태 미확인'));
@@ -235,7 +294,7 @@
       const evidence=pane('근거');section(evidence,'지지 관측',rel.supporting.map(o=>o.text),'등록된 지지 관측이 없습니다.');section(evidence,'반대 관측',rel.opposing.map(o=>o.text),'등록된 반대 관측이 없습니다. 반대 근거가 없다는 입증은 아닙니다.');const sources=section(evidence,'출처와 귀속',[],'출처는 아래 공개 링크와 기록 연결로 확인합니다.');const refs=[...arr(r.source_refs),...[...rel.supporting,...rel.opposing,...arr(r.observation_ids).map(id=>view.obs.get(id)).filter(Boolean)].flatMap(o=>arr(o.source_refs).length?o.source_refs:[{url:o.original_locator,attribution:o.source_id}])];let sourceCount=0;for(const ref of refs){const href=safeURL(ref?.url);if(!href)continue;const a=link(ref.attribution||ref.source_id||'원문 출처',href);a.className='source-link';a.target='_blank';a.rel='noopener noreferrer';sources.append(a);if(ref.observed_at)sources.append(el('p','관측 '+time(ref.observed_at),'muted'));sourceCount++;}if(!sourceCount)sources.append(empty('이 기록에 열 수 있는 출처 링크가 없습니다.'));
       for(const e of rel.linked){const b=button((RELATIONS[e.relation]||e.relation)+' · '+e.record.title,()=>focus(e.record.id));sources.append(b);}
       const alternatives=pane('다른 설명');section(alternatives,'경쟁하는 가설',rel.alternatives,'명시된 대안 가설이 없습니다. 다른 설명이 배제된 것은 아닙니다.');for(const other of arr(view.model.hypotheses).filter(h=>h.id!==rel.hypothesis?.id&&arr(h.observation_ids).some(id=>arr(r.observation_ids).includes(id)))) alternatives.append(button('관련 가설 · '+(other.proposal?.cause||other.hypothesis_id)+' → '+(other.proposal?.effect||'결과 미정'),()=>focus(other.id)));if(rel.hypothesis?.next_question)section(alternatives,'다음 조사 질문',[rel.hypothesis.next_question],'');
-      const history=pane('예측 이력');section(history,'예측 발행',rel.predictions.map(p=>predictionText(p)+' · 발행 '+time(p.issued_at)),'연결된 모델 예측 발행 기록이 없습니다.');if(r.type==='prediction'){const p=section(history,'이 기록의 예측',[r.selector?predictionText(r):r.content||r.summary],'기록 내용 없음');fieldList(p,[['발행',time(r.issued_at||r.as_of)],['만기',time(r.valid_until||r.expires_at||r.window_end)],['등록 확률',typeof r.probability==='number'&&Number.isFinite(r.probability)?(100*r.probability).toFixed(1)+'% · 등록값, 예측력 증거 아님':'미확인']]);}section(history,'결과 관측',[...rel.reviews.map(x=>resultText(x)),...rel.linked.filter(e=>e.relation==='recorded_outcome').map(e=>e.record.summary||e.record.title)],r.outcome?str(r.outcome):'연결된 결과 관측이 없습니다. 미확정은 실패가 아닙니다.');section(history,'판단을 바꾼 이유',rel.revisions.map(x=>(x.reason||x.status||'모델 버전')+' · '+time(x.recorded_at)),'연결된 수정 이력이 없습니다.');
+      const history=pane('예측 이력');section(history,hasIssuancePolicy(r)||rel.predictions.some(hasIssuancePolicy)?'예측 시도와 확인':'예측 발행',rel.predictions.map(issuanceHistory),'연결된 모델 예측 기록이 없습니다.');if(r.type==='prediction'){const p=section(history,'이 기록의 예측',[r.selector?predictionText(r):r.content||r.summary],'기록 내용 없음');fieldList(p,[['발행 상태',issuanceLabel(r)],[hasIssuancePolicy(r)?'시도 기록':'발행',time(r.issued_at||r.as_of)],['만기',time(r.valid_until||r.expires_at||r.window_end)],['등록 확률',typeof r.probability==='number'&&Number.isFinite(r.probability)?(100*r.probability).toFixed(1)+'% · 등록값, 예측력 증거 아님':'미확인']]);}section(history,'결과 관측',[...rel.reviews.map(x=>resultText(x)),...rel.linked.filter(e=>e.relation==='recorded_outcome').map(e=>e.record.summary||e.record.title)],r.outcome?str(r.outcome):'연결된 결과 관측이 없습니다. 미확정은 실패가 아닙니다.');section(history,'판단을 바꾼 이유',rel.revisions.map(x=>(x.reason||x.status||'모델 버전')+' · '+time(x.recorded_at)),'연결된 수정 이력이 없습니다.');
       const actions=el('div',undefined,'lens-actions');if(!founder){saveAction=button(isAtlas?(workspace.state.saved.includes(r.id)?'관심목록에 저장됨':'관심목록에 저장'):(workspace.state.saved.includes(r.id)?'저장 해제':'관심 판단 저장'),async()=>{if(atlas&&!atlas.requireAccount('이 기록을 관심목록에 저장하고 다시 살펴보세요.'))return;await workspace.toggleSaved(r.id);renderWorkspace();});saveAction.disabled=staticOnly||workspace.busy||workspace.state.principal?.role==='viewer';actions.append(saveAction);}actions.append(link(r.symbol?'Market에서 '+r.symbol+' 보기':'Market 탐색',r.symbol?'/market/?symbol='+encodeURIComponent(r.symbol):'/market/'),link(founder?'Quant 자료 연구':'Quant에서 가설 검토',founder?'/quant/#research':'/quant/?focus='+encodeURIComponent(r.id)+'#research'));
       if(founder)actions.append(button('연결된 시나리오 보기',()=>root.WIEScenarios?.focus(r.id)));
 
@@ -341,19 +400,30 @@
       for(const state of arr(projection.states))fieldList(parent,[['상태 ID',state.state_id],['상태 자료 시각',time(state.as_of)],['물리적 발생률','관측 과정과 분리해 식별하지 못함']]);
       parent.append(link('학습 기록으로 돌아가기','/founder/#adaptive-learning'));parent.setAttribute('tabindex','-1');parent.focus();
     }
+    function closeExpiredFounder(){
+      if(founder&&view&&evidenceDeadline&&now()>=evidenceDeadline){
+        clearEvidence(false,'expired');status('표시 유효 기한이 지나 내용을 닫았습니다. 새로고침으로 다시 확인하세요.','warning');return true;
+      }
+      return false;
+    }
     function renderFounder(){if(!founder||!view)return;
-      clearTimer(adaptiveTimer);const expiry=renderAdaptive(d,$('adaptive-content'),view.payload.adaptive,{now,onInspect:showAdaptiveLens});
+      clearTimer(adaptiveTimer);const current=loadId;
+      const expiry=renderAdaptive(d,$('adaptive-content'),view.payload.adaptive,{now,displayUntil:founderDeadline(view.payload,now()),onInspect:detail=>{
+        if(destroyed||current!==loadId||!view||closeExpiredFounder())return;
+        if(!expiry||now()>=expiry){renderAdaptive(d,$('adaptive-content'),null,{now});if(adaptiveLensActive)clear('lens-content');return;}
+        showAdaptiveLens(detail);
+      }});
       if(expiry)adaptiveTimer=setTimer(()=>{renderAdaptive(d,$('adaptive-content'),null,{now});if(adaptiveLensActive)clear('lens-content');},Math.min(expiry-now(),2147483647));
       for(const id of ['founder-hypotheses','question-list','review-history','source-categories','source-health'])clear(id);for(const h of arr(view.model.hypotheses)){const p=h.proposal||{};const row=el('section',undefined,'hypothesis-entry');row.append(button((p.cause||h.hypothesis_id)+' → '+(p.effect||'결과 미정'),()=>focus(h.id)),el('p',p.mechanism||'전달 과정 미기록'),el('p','지지 관측 '+arr(p.supporting).length+'건 · 반대 관측 '+arr(p.opposing).length+'건 · '+(h.status||'미확인')));append('founder-hypotheses',row);}if(!arr(view.model.hypotheses).length)append('founder-hypotheses',empty('등록된 경쟁 가설이 없습니다. 열린 관측을 살펴보고 다음 조사 조건을 확인하세요.'));
       for(const q of arr(view.model.next_questions))append('question-list',el('p',text(q),'question-row'));if(!arr(view.model.next_questions).length)append('question-list',empty('현재 모델에 등록된 다음 조사 질문이 없습니다.'));
       const reviews=arr(view.model.reviews);for(const review of reviews){const p=arr(view.model.predictions).find(p=>p.prediction_id===review.prediction_id);const revision=arr(view.model.revisions).find(r=>r.review_id===review.id);const row=el('article',undefined,'history-row');row.append(el('strong',review.hypothesis_id||'모델 결과 비교'));const cols=el('div',undefined,'history-columns');for(const [title,body] of [['이전 예측',p?predictionText(p)+' · 발행 '+time(p.issued_at):'연결된 발행 기록 미확인'],['실제 관측',resultText(review)],['수정한 모델',revision?(revision.reason||revision.status)+' · '+time(revision.recorded_at):'연결된 수정 기록 없음']]){const col=el('div');col.append(el('h3',title),el('p',body));cols.append(col);}row.append(cols);append('review-history',row);}if(!reviews.length)append('review-history',empty('아직 예측과 외부 결과를 비교한 이력이 없습니다. 관측이나 가설 수를 검증 성과로 세지 않습니다.'));
-      const health=arr(view.payload.source_health);function showHealth(category){clear('source-health');const filtered=category?health.filter(s=>s.source_category===category):health;for(const s of filtered){const row=el('div',undefined,'source-health-row');row.append(el('strong',s.source_id+' · '+(s.transport_status||'미확인')),el('p','최근 시도 '+time(s.last_attempt_at)+' · 최근 성공 '+time(s.last_success_at)),el('p','해석한 기록 '+(Number.isFinite(s.parsed_count)?s.parsed_count+'건':'미확인')+' · 관측 주기 '+(Number.isFinite(s.cadence_seconds)?s.cadence_seconds+'초':'미확인')+(s.error_code?' · '+s.error_code:'')));append('source-health',row);}if(!filtered.length)append('source-health',empty('이 분류에 보고된 출처 상태가 없습니다. 관측 완료로 해석하지 않습니다.'));}
+      const health=arr(view.payload.source_health);function showHealth(category){if(destroyed||current!==loadId||!view||closeExpiredFounder())return;clear('source-health');const filtered=category?health.filter(s=>s.source_category===category):health;for(const s of filtered){const row=el('div',undefined,'source-health-row');row.append(el('strong',s.source_id+' · '+(s.transport_status||'미확인')),el('p','최근 시도 '+time(s.last_attempt_at)+' · 최근 성공 '+time(s.last_success_at)),el('p','해석한 기록 '+(Number.isFinite(s.parsed_count)?s.parsed_count+'건':'미확인')+' · 관측 주기 '+(Number.isFinite(s.cadence_seconds)?s.cadence_seconds+'초':'미확인')+(s.error_code?' · '+s.error_code:'')));append('source-health',row);}if(!filtered.length)append('source-health',empty('이 분류에 보고된 출처 상태가 없습니다. 관측 완료로 해석하지 않습니다.'));}
       const catButtons=[];for(let i=0;i<CATEGORIES.length;i++){const cat=CATEGORIES[i];const b=button(CATEGORY_LABELS[i],()=>{for(const other of catButtons)other.setAttribute('aria-pressed',String(other===b));showHealth(cat);});b.setAttribute('aria-pressed','false');catButtons.push(b);append('source-categories',b);}showHealth(null);
     }
     function renderScope(){clear('world-scope');if(!view?.payload.model)return;const p=view.model.presentation||{},count=value=>Number.isSafeInteger(value)&&value>=0?value+'건':'미확인';const values=[Number.isSafeInteger(p.observations_total)?(founder?'모델 보관 관측 ':'공개 응답 대상 관측 ')+count(p.observations_total):'전체 관측 수 미확인','화면에 받은 관측 '+count(arr(view.model.observations).length),'표시에서 생략 '+count(p.observations_omitted)];if(Number.isSafeInteger(p.hypothesis_groups_omitted))values.push('생략된 가설 묶음 '+count(p.hypothesis_groups_omitted));if(view.model.extraction?.bounded)values.push('관계 추출 범위도 제한됨');values.push('카드와 검색 결과는 현재 표시 범위 기준이며, 관측·기록·지도 점은 다른 단위입니다.');append('world-scope',el('p',values.join(' · '),'muted'));}
     function renderArtifacts(){clear('world-artifacts');const host=$('world-artifacts'),items=arr(view?.payload?.artifacts?.items);if(!host||!items.length)return;host.append(el('h2','현재 연결된 WIE 자산'));const list=el('ul','', 'artifact-status-list');for(const item of items){const label=ARTIFACT_LABELS[item.id]||item.id||'자산';const state=ARTIFACT_STATUS[item.status]||item.status||'미확인';const detail=ARTIFACT_AVAILABILITY[item.availability]||item.reason||'';list.append(el('li',label+' · '+state+(detail?' · '+detail:''),'artifact-status'));}host.append(list,el('p','공개된 예측·결과·근거와 Founder 전용 시나리오·학습 비교를 구분합니다. predictive_skill은 별도 평가 없이는 확립으로 표시하지 않습니다.','muted'));}
-    function render(includeWorkspace=true){renderArtifacts();renderScope();renderCards();renderMap();renderRecords();if(includeWorkspace)renderWorkspace();searchBox?.update();atlas?.render();}
-    function clearEvidence(preserveWorkspace=false,reason='unavailable'){evidenceState=reason;evidenceDeadline=null;searchBox?.reset();clear('decision-content');view=null;selected=null;chatId++;clearTimer(adaptiveTimer);adaptiveLensActive=false;for(const id of ['adaptive-content','world-artifacts','world-scope','change-cards','world-map','map-relations','record-list','lens-content','founder-hypotheses','question-list','review-history','source-health','source-categories'])clear(id);if($('record-count'))$('record-count').textContent='';if($('more-records'))$('more-records').hidden=true;if($('founder-private'))$('founder-private').hidden=true;if(isAtlas&&!destroyed)renderRecords();if(!preserveWorkspace)renderWorkspace();atlas?.render();}
+    function render(includeWorkspace=true){if(closeExpiredFounder())return;renderArtifacts();renderScope();renderCards();renderMap();renderRecords();if(includeWorkspace)renderWorkspace();searchBox?.update();atlas?.render();}
+    function clearEvidence(preserveWorkspace=false,reason='unavailable'){markReading(reason);evidenceDeadline=null;searchBox?.reset();clear('decision-content');view=null;selected=null;chatId++;clearTimer(adaptiveTimer);adaptiveLensActive=false;for(const id of ['world-asof','adaptive-content','world-artifacts','world-scope','change-cards','world-map','map-relations','record-list','lens-content','founder-hypotheses','question-list','review-history','source-health','source-categories'])clear(id);if($('record-count'))$('record-count').textContent='';if($('more-records'))$('more-records').hidden=true;if($('founder-private'))$('founder-private').hidden=true;if(isAtlas&&!destroyed)renderRecords();if(!preserveWorkspace)renderWorkspace();atlas?.render();}
     function scheduleEvidence(deadline,payload){
       clearTimer(expiryTimer);clearTimer(reloadTimer);reloadTimer=null;evidenceDeadline=deadline;
       if(!deadline)return;
@@ -381,30 +451,65 @@
       if(!automatic){clearTimer(expiryTimer);clearEvidence(false,'loading');status(founder?'Founder 연결을 확인하는 중입니다.':'공개 기록을 불러오는 중입니다.');if($('world-asof'))$('world-asof').textContent='';}
       if($('refresh-world'))$('refresh-world').disabled=true;if($('founder-gate'))$('founder-gate').hidden=true;
       let timeout=null,controller=null;
+      let failure='unavailable';
       if(isAtlas){controller=new AbortController();requestController=controller;timeout=setTimer(()=>controller.abort(),10000);}
       try{
         const response=await fetchImpl(founder?'/api/founder/model':staticOnly?'/wie/explorer.json':'/api/world/explorer',{
           credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},...(controller?{signal:controller.signal}:{})});
         if(ticket!==loadId||destroyed)return false;
         if(founder&&response.status===401){status('Founder 세션이 연결되지 않았습니다.','warning');$('founder-gate').hidden=false;return false;}
-        if(!response.ok)throw new Error('HTTP_ERROR');const payload=await response.json();
+        if(!response.ok){
+          if(liveAtlas&&response.status===429)failure='limited';
+          if(liveAtlas&&response.status===503){
+            const refusal=await response.json();
+            if(refusal?.schema==='wie.world-chat/1'&&refusal.status==='PROJECTION_UNAVAILABLE')
+              failure='projection_unavailable';
+          }
+          throw new Error('HTTP_ERROR');
+        }
+        const payload=await response.json();
         if(ticket!==loadId||destroyed)return false;
-        if(isAtlas&&(controller.signal.aborted||d.visibilityState==='hidden'))return false;
+        if(isAtlas&&d.visibilityState==='hidden')return false;
+        if(controller?.signal.aborted)throw new Error('TIMEOUT');
+        if(liveAtlas){
+          failure='invalid';
+          const basis=publicInstant(payload?.as_of);
+          if(!Array.isArray(payload?.records)||!Number.isFinite(basis)||basis>now()||
+              !Number.isFinite(publicInstant(payload.valid_until)))throw new Error('INVALID_RESPONSE');
+        }
         if(staticOnly&&(payload.delivery!=='STATIC_READ_ONLY'||payload.model!==null||payload.valid_until!==null))throw new Error('INVALID_STATIC_RESPONSE');
         if(staticOnly&&(!payload.as_of||!Number.isFinite(Date.parse(payload.as_of))||now()-Date.parse(payload.as_of)>Number(payload.stale_after_seconds||7200)*1000))payload.status='PROJECTION_STALE';
-        const next=normalize(payload,founder),deadline=payload.valid_until?Date.parse(payload.valid_until):null;
-        if(payload.valid_until&&(!Number.isFinite(deadline)||deadline<=now()))throw new Error('EXPIRED');view=next;
-        status(staticOnly?'공개 기록 열람 · STATIC_READ_ONLY · '+(payload.status==='PROJECTION_STALE'?'지난 자료입니다. 현재 상태로 해석하지 마세요.':'자료 기준 시점의 기록입니다.')+' 세계 모델·현재 조건 평가·대화·저장은 서버 미연결.':payload.status==='OK'?'서버가 제공한 기록을 표시합니다.':payload.status==='PROJECTION_STALE'||payload.status==='STALE'?'기준 시각이 오래된 기록입니다. 현재 상태로 해석하지 마세요.':'세계 모델 입력을 확인할 수 없습니다. 제공된 공개 기록 범위만 표시합니다.',payload.status==='OK'?'':'warning');
-        if($('world-asof'))$('world-asof').textContent='자료 기준 '+time(payload.as_of)+(payload.valid_until?' · 표시 유효 기한 '+time(payload.valid_until):'')+(view.model.synthetic?' · 합성 모델, 실세계 증거 아님':'')+(payload.records_truncated?' · 최근 '+payload.records_limit+'건 표시, 이전 기록은 생략':'');
+        const next=normalize(payload,founder),deadline=founder?founderDeadline(payload,now()):payload.valid_until?Date.parse(payload.valid_until):null;
+        if(payload.valid_until&&(!Number.isFinite(deadline)||deadline<=now())){
+          failure='expired';throw new Error('EXPIRED');
+        }
+        if(liveAtlas&&payload.status==='PROJECTION_STALE'){
+          failure='stale';throw new Error('STALE');
+        }
+        failure='unavailable';
+        view=next;
+        if(liveAtlas)markReading(!next.records.length?'empty':payload.status==='OK'?'records':'records_only');
+        if(liveAtlas&&!next.records.length)status('현재 표시할 수 있는 공개 기록이 없습니다. 변화가 없었다는 뜻은 아닙니다.');
+        else status(staticOnly?'공개 기록 열람 · STATIC_READ_ONLY · '+(payload.status==='PROJECTION_STALE'?'지난 자료입니다. 현재 상태로 해석하지 마세요.':'자료 기준 시점의 기록입니다.')+' 세계 모델·현재 조건 평가·대화·저장은 서버 미연결.':payload.status==='OK'?'서버가 제공한 기록을 표시합니다.':payload.status==='PROJECTION_STALE'||payload.status==='STALE'?'기준 시각이 오래된 기록입니다. 현재 상태로 해석하지 마세요.':'세계 모델 입력을 확인할 수 없습니다. 제공된 공개 기록 범위만 표시합니다.',payload.status==='OK'?'':'warning');
+        if($('world-asof'))$('world-asof').textContent=viewClockText(payload,founder,now())+(view.model.synthetic?' · 합성 모델, 실세계 증거 아님':'')+(payload.records_truncated?' · 최근 '+payload.records_limit+'건 표시, 이전 기록은 생략':'');
         if($('founder-private'))$('founder-private').hidden=false;
         const hash=location.hash||'';let requested=null;try{if(hash.startsWith('#focus='))requested=decodeURIComponent(hash.slice(7));}catch{/* malformed bookmark cannot become a record */}
         selected=isAtlas?(view.byId.has(atlas?.route.focus)?atlas.route.focus:null):view.byId.has(requested)?requested:rows().find(r=>r.type!=='source')?.id||rows()[0]?.id||null;
         render(!automatic);renderFounder();if(!isAtlas)renderLens();scheduleEvidence(deadline,payload);return true;
       }catch(error){
         if(ticket!==loadId||destroyed)return false;
-        if(isAtlas&&controller.signal.aborted&&d.visibilityState==='hidden')return false;
-        clearEvidence(isAtlas,error.message==='EXPIRED'?'expired':'unavailable');clearTimer(reloadTimer);reloadTimer=null;
-        status(error.message==='EXPIRED'?'표시 유효 기한이 지난 응답입니다. 새로고침으로 다시 확인하세요.':'기록을 불러오지 못했습니다. 서버 연결을 확인하고 다시 시도하세요.','error');offerArchive();
+        if(isAtlas&&d.visibilityState==='hidden')return false;
+        clearTimer(expiryTimer);clearTimer(reloadTimer);reloadTimer=null;
+        if(liveAtlas){
+          if(controller.signal.aborted)failure='unavailable';
+          clearEvidence(true,failure);
+          status(publicFailures[failure],failure==='unavailable'?'error':'warning');
+          offerArchive();
+        }else{
+          const expired=error?.message==='EXPIRED';
+          clearEvidence(isAtlas,expired?'expired':'unavailable');
+          status(expired?'표시 유효 기한이 지난 응답입니다. 새로고침으로 다시 확인하세요.':'기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.','error');offerArchive();
+        }
         append('world-map',empty('자료를 확인할 수 없습니다. 이전 자료로 현재 상태를 대신하지 않습니다.'));if(founder)$('founder-gate').hidden=false;return false;
       }finally{
         clearTimer(timeout);if(requestController===controller)requestController=null;evidenceBusy=false;
@@ -414,14 +519,16 @@
       }
     }
     const visibilityTarget=d.addEventListener?d:eventTarget;
-    function visibilityChanged(){if(!isAtlas||destroyed)return;
+    function visibilityChanged(){if(destroyed)return;
+      if(founder){if(d.visibilityState!=='hidden')closeExpiredFounder();return;}
+      if(!isAtlas)return;
       if(d.visibilityState==='hidden'){clearTimer(reloadTimer);reloadTimer=null;revalidateOnReturn=false;requestController?.abort();return;}
       if(!evidenceDeadline||now()>=evidenceDeadline)clearEvidence(true,evidenceDeadline?'expired':evidenceState);
       if(evidenceBusy){revalidateOnReturn=true;return;}void load({automatic:true});
     }
-    if(isAtlas)visibilityTarget.addEventListener?.('visibilitychange',visibilityChanged);
+    if(isAtlas||founder)visibilityTarget.addEventListener?.('visibilitychange',visibilityChanged);
     if($('search-candidates')?.dataset.autocomplete==='true')searchBox=searchModule.mount({document:d,input:$('world-search'),host:$('search-candidates'),now,setTimer,clearTimer,
-      localItems:()=>searchModule.recordItems(view?.records,{synthetic:view?.model.synthetic,stale:['STALE','PROJECTION_STALE'].includes(view?.payload.status)}),
+      localItems:()=>{if(closeExpiredFounder())return [];return searchModule.recordItems(view?.records,{synthetic:view?.model.synthetic,stale:['STALE','PROJECTION_STALE'].includes(view?.payload.status)});},
       loadItems:loadSearchItems,
       onSelect:item=>{if(item.kind==='record'){query='';$('world-search').value=item.name;focus(item.id);renderRecords();}
         else if(atlas){catalogue=mergeCatalogue(catalogue,[item]);atlas.catalogue(catalogue);atlas.openEntity(item);}
@@ -510,24 +617,33 @@
   }
   function mountAdaptiveQuant(d,fetchImpl,options={}){
     const button=d.getElementById('adaptive-audit-load'),container=d.getElementById('adaptive-audit-content');if(!button||!container)return null;
-    const now=options.now||Date.now,setTimer=options.setTimer||setTimeout,clearTimer=options.clearTimer||clearTimeout;let ticket=0,timer=null,disposed=false;
-    function clear(message){container.replaceChildren();container.textContent=message;}
+    const now=options.now||Date.now,setTimer=options.setTimer||setTimeout,clearTimer=options.clearTimer||clearTimeout;
+    let ticket=0,timer=null,disposed=false,displayDeadline=null;
+    const expiredMessage='학습 기록의 표시 기한이 지났습니다. 다시 불러와 주세요.';
+    function clear(message){clearTimer(timer);timer=null;displayDeadline=null;container.replaceChildren();container.textContent=message;}
+    function expire(){if(displayDeadline!==null&&now()>=displayDeadline){clear(expiredMessage);return true;}return false;}
+    function visibilityChanged(){if(!disposed&&d.visibilityState!=='hidden')expire();}
+    d.addEventListener?.('visibilitychange',visibilityChanged);
     button.addEventListener('click',async()=>{
-      const current=++ticket;clearTimer(timer);clear('Founder 세션의 학습 기록을 확인하고 있습니다.');button.disabled=true;
+      if(disposed)return;
+      const current=++ticket;clear('Founder 세션의 학습 기록을 확인하고 있습니다.');button.disabled=true;
       try{
         const response=await fetchImpl('/api/founder/model',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
         if(!response.ok)throw new Error();const payload=await response.json();if(disposed||current!==ticket)return;
         if(payload.schema!=='wie.founder-view/1')throw new Error();
-        const expiry=renderAdaptive(d,container,payload.adaptive,{now,onInspect:({family,projection,authority})=>{
+        const parentDeadline=founderDeadline(payload,now());
+        const expiry=renderAdaptive(d,container,payload.adaptive,{now,displayUntil:parentDeadline,onInspect:({family,projection,authority})=>{
+          if(disposed||current!==ticket||displayDeadline===null||expire())return;
           const panel=d.createElement('details');panel.open=true;const title=d.createElement('summary');title.textContent='선택한 계층의 모델·예측 연결';panel.append(title);
           const body=d.createElement('pre');body.className='adaptive-evidence';body.textContent=JSON.stringify({family,
             models:arr(projection.models).filter(m=>m.family===family.family),states:projection.states,completed_authority:authority},null,2);panel.append(body);container.append(panel);
         }});
-        if(expiry)timer=setTimer(()=>clear('학습 기록의 표시 기한이 지났습니다. 다시 불러와 주세요.'),Math.min(expiry-now(),2147483647));
+        displayDeadline=Math.min(parentDeadline,expiry??parentDeadline);
+        timer=setTimer(()=>{if(!disposed&&current===ticket)clear(expiredMessage);},Math.min(Math.max(1,displayDeadline-now()),2147483647));
       }catch{if(!disposed&&current===ticket)clear('이 컴퓨터의 Founder 세션을 먼저 연결해야 학습 기록을 볼 수 있습니다.');}
       finally{if(current===ticket)button.disabled=false;}
     });
-    return {destroy(){disposed=true;ticket++;clearTimer(timer);clear('비공개 학습 기록을 닫았습니다.');}};
+    return {destroy(){disposed=true;ticket++;d.removeEventListener?.('visibilitychange',visibilityChanged);clear('비공개 학습 기록을 닫았습니다.');}};
   }
   const api={normalize,related,graphSlice,guestStore,safeURL,validateResearch,createApp,mountResearch,renderAdaptive,mountAdaptiveQuant};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.WIEWorldApp=api;
   if(root.document){const d=root.document;const page=d.body?.dataset.worldPage;if(page==='explorer'||page==='founder'){let storage=null;if(page!=='founder')try{storage=root.localStorage;}catch{/* legacy store reports unavailability */}const app=createApp({document:d,fetchImpl:root.fetch.bind(root),storage,location:root.location,founder:page==='founder'});root.WIEWorld=app;app.load();root.addEventListener('pagehide',()=>app.destroy());root.addEventListener('pageshow',event=>{if(event.persisted)root.location.reload();});}const research=mountResearch(d,root.fetch?.bind(root));if(research)root.addEventListener('pagehide',()=>research.destroy());const audit=mountAdaptiveQuant(d,root.fetch?.bind(root));if(audit)root.addEventListener('pagehide',()=>audit.destroy());}

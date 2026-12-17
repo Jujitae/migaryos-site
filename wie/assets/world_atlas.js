@@ -9,7 +9,7 @@
     const legacy=location.hash==='#workspace'?'saved':location.hash==='#notes'?'notes':null;
     return {view:VIEWS.includes(p.get('view'))?p.get('view'):legacy||'home',entity:(p.get('entity')||'').slice(0,200),focus:focus.slice(0,256),q:(p.get('q')||'').slice(0,200)};
   }
-  function routeURL(route){const p=new URLSearchParams();if(route.view&&route.view!=='home')p.set('view',route.view);if(route.q)p.set('q',route.q);if(route.entity)p.set('entity',route.entity);else if(route.focus)p.set('focus',route.focus);return '/wie/'+(p.size?'?'+p:'');}
+  function routeURL(route){const p=new URLSearchParams();if(route.view&&route.view!=='home')p.set('view',route.view);if(route.q)p.set('q',route.q);if(route.entity)p.set('entity',route.entity);else if(route.focus)p.set('focus',route.focus);return '/wie/?'+(p.size?p:'view=home');}
   function resolveEntity(items,canonical){const matches=(items||[]).filter(x=>x.canonical===canonical);return matches.length===1&&matches[0].canonicalMatchCount===1?matches[0]:null;}
   function entityRecords(view,item,items){if(!view||!item||resolveEntity(items,item.canonical)!==item)return [];
     const lookup=new Map();for(const target of items||[])for(const key of new Set([target.id,...target.codes].map(x=>String(x).toLowerCase())))lookup.set(key,(lookup.get(key)||0)+1);
