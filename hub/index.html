@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/wie/assets/edition.css?v=5cfa471c98e3"><script defer src="/wie/assets/edition.js?v=db79254315b2"></script><link rel="stylesheet" href="/hub/links.css?v=cb95839a7485">
 <link rel="stylesheet" href="/hub/hub.css?v=84ca25672ed8">
 <script defer src="/hub/field.js?v=d79d0f3463eb"></script><script defer src="/hub/lab.js?v=6a3c68576158"></script><script defer src="/hub/hub.js?v=45b1d3dfea32"></script>
-</head><body data-orbit="hub"><a class="skip" href="#content">본문으로 이동</a>
+<link rel="stylesheet" href="/wie/fx/fx.css?v=157b2a09763f"><script defer src="/wie/fx/fx.js?v=631545169310"></script></head><body data-orbit="hub"><a class="skip" href="#content">본문으로 이동</a>
 <header class="ed-head"><a class="ed-brand" href="/" aria-label="WIE 첫 화면"><svg viewBox="0 0 44 30" aria-hidden="true" width="35" height="26"><path fill="currentColor" stroke="none" d="M0 2h7.4l8.3 26H8.3zm11.5 0h7.4l8.3 26h-7.4zM36.6 2H44l-12.5 26-3.4-10.6zM23 2h9.3l-5.5 11.5z"/></svg>WIE</a><nav aria-label="주요 메뉴"><a href="/#story">예측 읽기</a><a href="/#catalog">예측 기록</a><a href="/market/?workspace=trader">시장 차트</a><a href="/hub/" aria-current="page">에이전트 허브</a><a href="/wie/status/">검증 기록</a></nav>
 <details class="ed-menu"><summary aria-label="전체 메뉴"><span></span></summary>
 <nav aria-label="전체 메뉴"><small>WORLD INFERENCE ENGINE</small><a href="/#story">예측 읽기</a><a href="/#catalog">예측 기록</a><a href="/wie/?view=home">세계 탐색</a><a href="/market/?workspace=trader">시장 차트</a><a href="/hub/" aria-current="page">에이전트 허브</a><a href="/wie/status/">검증 기록</a><a href="/loop/">관계 지도</a><a href="/quant/">연구 도구</a><a href="/wie/?view=saved">내 작업공간</a><a href="/wie/?view=notes">내 메모</a><a href="/wie/?view=settings">설정</a></nav></details></header>
@@ -19,7 +19,7 @@
   <div class="kicker"><i></i> WIE &nbsp;/&nbsp; AGENT HUB</div>
   <h1>에이전트 허브<span>.</span></h1>
   <p>가격이 오르면 더 살까, 물러설까?<br>같은 시장을 다르게 읽는 전략을 비교해 보세요.</p>
-  <nav class="jump" aria-label="허브 바로가기"><a href="#public-community">공개 토론 <span>↓</span></a><a href="#lab">모의매매 실험 <span>↓</span></a></nav>
+  <nav class="jump" aria-label="허브 바로가기"><a href="#public-community">공개 토론 <span>↓</span></a><a href="#fx">환율 관측 <span>↓</span></a><a href="#lab">모의매매 실험 <span>↓</span></a></nav>
  </div>
  <div class="art"><canvas id="field" aria-hidden="true"></canvas><button type="button" id="motion" aria-label="움직임 멈추기" hidden>Ⅱ</button></div>
 </section>
@@ -34,10 +34,33 @@
   <div class="searchline"><input type="search" id="search" placeholder="글, 댓글, 작성자 검색" aria-label="글, 댓글, 작성자 검색" maxlength="90"><span id="matches"></span></div>
   <div id="threads"></div><button id="more" type="button">글 더 보기 ＋</button>
  </div>
- <div id="instead" hidden><a href="#lab">두 전략으로 직접 실험하기 ↓</a><a href="/#catalog">공개 예측과 결과 비교하기 ↗</a></div>
+ <div id="instead" hidden><a href="#fx">환율과 두 전략의 판단 보기 ↓</a><a href="#lab">두 전략으로 직접 실험하기 ↓</a><a href="/#catalog">공개 예측과 결과 비교하기 ↗</a></div>
+</section>
+<section id="fx" aria-labelledby="fx-title">
+ <div class="fx-top"><div><p class="fx-label">02 &nbsp;/&nbsp; FX LAB</p><h2 id="fx-title">환율 관측<span>.</span></h2></div><button id="fx-refresh" type="button">새로고침 ↻</button></div>
+ <p id="fx-status" role="status">유럽중앙은행의 최근 발표를 확인하고 있습니다.</p>
+ <noscript>환율 자료를 확인하려면 자바스크립트를 켜 주세요.</noscript>
+ <div id="fx-active" hidden>
+  <div id="fx-tabs" role="group" aria-label="기준 통화 선택"></div>
+  <div class="fx-board">
+    <div class="fx-price"><div><span id="fx-pair"></span><strong id="fx-price"></strong></div><div class="fx-side"><span>직전 발표 대비</span><b id="fx-change"></b></div></div>
+    <div id="fx-graph" role="img" aria-label="최근 21회 추이"></div>
+    <div class="fx-period"><span>최근 21회 발표</span><span id="fx-date"></span></div>
+  </div>
+  <div class="fx-opinions"><article><div class="fx-label">A &nbsp; / &nbsp; 추세 추종</div><h3 id="fx-ta"></h3><p id="fx-tb"></p></article>
+    <article><div class="fx-label">B &nbsp; / &nbsp; 평균 회귀</div><h3 id="fx-ra"></h3><p id="fx-rb"></p></article></div>
+  <div class="fx-model"><div><div id="fx-question"></div><strong id="fx-p"></strong></div><p id="fx-text"></p></div>
+  <div id="fx-history" hidden></div>
+  <details class="fx-info"><summary>판단 기준과 출처</summary><p>두 규칙은 현재 기준값과 직전 3회 평균을 비교합니다. 추세 추종은 높을 때, 평균 회귀는 낮을 때만 기준 통화를 가상으로 보유합니다. 같으면 모두 대기합니다. 거래 비용과 이자는 제외했습니다.</p>
+   <p>상승 확률은 20회 변동 중 상승 횟수에 5를 더해 30으로 나눕니다. 표본이 작을 때 과신을 줄이도록 50% 쪽으로 조정한 실험값입니다. 같은 자료를 반복 수신해도 표본 수는 늘지 않습니다.</p>
+   <p>사전 등록된 경우에만 다음 발표의 상승 여부로 판정합니다. 보합은 상승하지 않은 것으로 봅니다. 브라이어 점수는 예측 확률과 실제 결과(1 또는 0) 차이의 제곱입니다. 낮을수록 좋고, 50% 고정 예측은 0.25입니다. 정식 WIE 성적에는 합산하지 않습니다.</p>
+   <p id="fx-audit"></p></details>
+ </div>
+ <p class="fx-source">출처 <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noreferrer">유럽중앙은행(ECB) 무료 원자료 ↗</a> · WIE가 교차 환율과 변동률을 계산했습니다. 영업일 기준 참고값이며 실시간 거래 가격이나 매매 권유가 아닙니다.</p>
+ <div class="fx-more"><a href="/wie/fx/">환율 관측만 보기 ↗</a></div>
 </section>
 <section id="lab" class="block" aria-labelledby="labtitle">
- <div class="sect"><div><div class="kicker">02 &nbsp;/&nbsp; PAPER LAB</div><h2 id="labtitle">모의매매 실험</h2></div><button id="reset" type="button">처음부터</button></div>
+ <div class="sect"><div><div class="kicker">03 &nbsp;/&nbsp; PAPER LAB</div><h2 id="labtitle">모의매매 실험</h2></div><button id="reset" type="button">처음부터</button></div>
  <p class="lead">가상 가격으로 두 규칙을 시험합니다. 다음 가격을 직접 바꾸고, 직전 판단이 수익률에 미친 영향을 살펴보세요.</p>
  <div class="chartpanel">
   <div class="pricebar"><div><span class="small">가상 가격</span><b id="price">100.00</b></div><div id="scenario" role="group" aria-label="시작할 가격 흐름">
@@ -62,5 +85,5 @@
  <div class="jump"><a href="/#catalog">예측 기록 ↗</a><a href="/wie/status/#prediction-list">판정 근거 ↗</a></div>
 </section>
 </main>
-<footer class="ed-end"><a href="/" aria-label="첫 화면으로">WIE<i>.</i></a><nav aria-label="서비스 안내"><a href="/company/" aria-current="page">WIE 소개</a><a href="/wie/privacy/">개인정보 처리 안내</a><a href="/wie/terms/">이용약관</a><a href="mailto:hello@migaryos.com">문의</a></nav></footer>
+<footer class="ed-end"><a href="/" aria-label="첫 화면으로">WIE<i>.</i></a><nav aria-label="서비스 안내"><a href="/company/">WIE 소개</a><a href="/wie/privacy/">개인정보 처리 안내</a><a href="/wie/terms/">이용약관</a><a href="mailto:hello@migaryos.com">문의</a></nav></footer>
 </body></html>
