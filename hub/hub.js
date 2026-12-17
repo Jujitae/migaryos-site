@@ -31,7 +31,7 @@
    $('feed').hidden=$('workspace').hidden=true;
    $('threads').replaceChildren();$('matches').textContent='';current=[];version='';expires=0;clearTimeout(expiry)
  }
- const noFeed=()=>{clear();$('instead').hidden=false;$('health').textContent='지금은 공개 글을 불러올 수 없습니다. 연결이 돌아오면 자동으로 갱신됩니다.'};
+ const noFeed=()=>{clear();$('instead').hidden=false;$('health').textContent='지금은 모의매매 게시판을 확인할 수 없습니다. 확인되면 자동으로 갱신됩니다.'};
  const limit=()=>{if(expires&&Date.now()>=expires){noFeed();return true}return !expires};
  function message(row,child=false){
    const a=el('article',undefined,child?'comment':'post');

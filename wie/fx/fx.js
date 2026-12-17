@@ -48,6 +48,39 @@ function replay(v,price,unit){
  set('curve-a',move(follow-1));set('curve-b',move(counter-1));set('curve-c',move(v[j+1]/v[3]-1));
  set('reason','시작값 '+price(v[j])+unit+'은 직전 3회 평균 '+price(avg)+unit+(direction===0?'과 같아 두 전략 모두 대기했습니다.':direction===1?'보다 높아 추세 추종만 보유했습니다.':'보다 낮아 평균 회귀만 보유했습니다.')+' 다음 발표 값은 '+price(v[j+1])+unit+'입니다. 이 구간의 변동률은 '+move(v[j+1]/v[j]-1)+'입니다.');
 }
+const panel=$('panel');
+function showCases(e,i,p,price){
+ if(!panel)return;
+ const list=$('select');
+ if(!e||last?.continuous==null||!e.eligible||Date.now()>=last.validUntil){
+  panel.hidden=true;list.replaceChildren();
+  for(const id of ['signed','motion','case-a','case-b','case-c','last'])set(id,'');
+  return;
+ }
+ if(!list.childElementCount)for(const [k,label] of labels.entries()){
+   const b=document.createElement('button');b.type='button';
+   b.append(document.createElement('span'),document.createElement('b'));b.children[0].textContent=label;
+   b.onclick=()=>{index=k;show()};list.append(b);
+ }
+ [...list.children].forEach((b,k)=>{
+   const f=e.pairs[k];b.setAttribute('aria-pressed',String(k===i));b.children[1].textContent=percent(f.p);
+   b.setAttribute('aria-label',labels[k]+' 상승 확률 '+percent(f.p));
+ });
+ const v=p.series,unit=quote[i],name=(i===3?'100':'1')+base[i]+'당 ',at=price(p.value)+unit,mean=price(p.mean)+unit;
+ const gap=Math.abs(p.value/p.mean-1),span=gap&&gap<.0005?'0.05% 미만':percent(gap);
+ const held=p.trend?'추세 추종':p.revert?'평균 회귀':null;
+ const nPositive=v.slice(-3).filter((x,j)=>x>v[17+j]).length;
+ set('signed','상승 확률 · '+stamp(e.seen)+' 등록 · '+e.day+' 기준');
+ set('motion',labels[i]+' 환율, 다음 발표 값이 '+at+'보다 높을까?');
+ set('case-a',p.trend?'직전 3회 평균인 '+mean+'보다 '+span+' 높습니다. 이 흐름이 이어진다고 보고 '+base[i]+'를 모의 보유합니다.':p.revert?'기준값이 직전 3회 평균인 '+mean+'보다 '+span+' 낮습니다. 최근 세 구간 중 상승은 '+nPositive+'번이었습니다. 추세가 바뀔 때까지 기다립니다.':'직전 3회 평균과 현재 값이 같아 추세 신호가 없습니다.');
+ set('case-b',p.revert?'평균과 벌어진 차이가 줄어들 여지가 있어 '+base[i]+'를 모의 보유합니다. 다만 하락세가 이어지면 이 전략이 손실을 봅니다.':p.trend?'평균에서 이미 위로 벗어났습니다. 상승이 더 이어지면 기회를 놓치지만, 평균으로 돌아가면 손실을 피할 수 있어 대기합니다.':'평균과 차이가 없어 되돌림을 기대할 근거가 없습니다.');
+ const freq=p.p===.5?'상승과 비상승이 같은 비율입니다.':p.p<.5?'최근 20구간 중 상승은 '+p.up+'번으로 절반보다 적습니다.':'최근 20구간 중 상승은 '+p.up+'번으로 절반보다 많습니다.';
+ set('case-c',freq+' 다음 ECB 발표에서 '+name+at+'보다 높으면 상승입니다. '+(held?'오르면 '+held+' 전략이 유리하고, 내리면 대기한 쪽이 유리합니다.':'두 전략 모두 보유하지 않아 수익률은 같습니다.')+' 비교에는 반올림 전 값을 씁니다.');
+ const o=e.outcome,prior=last.entries[1];$('last').hidden=!(prior&&o);set('last','');
+ if(prior&&o)set('last',o.state==='SCORED'?'직전 등록분 · '+o.target+' '+(o.results[i].y?'상승':'보합 또는 하락')+' · 추세 추종 '+move(o.results[i].trend)+' · 평균 회귀 '+move(o.results[i].revert):'직전 등록분은 판정에서 제외했습니다.');
+ panel.hidden=false;
+}
+
 function show(){
  if(!last||last.validUntil<=Date.now())return hold();
  const e=last.entries[0],i=index,p=e.pairs[i],v=p.series,currency=base[i];
@@ -66,6 +99,7 @@ function show(){
  set('tb','직전 세 번의 평균은 '+price(p.mean)+quote[i]+'입니다. '+(p.trend?'이번 값이 평균보다 '+percent(diff)+' 높아 상승 흐름에 무게를 둡니다.':'평균을 웃돌지 않아 상승 신호로 보지 않습니다.'));
  set('rb',p.revert?'평균보다 '+percent(-diff)+' 낮습니다. 다음 발표에서 그 차이가 줄어들 가능성을 봅니다.':p.trend?'이미 평균보다 높아 뒤따라 사지 않습니다. 다음 값이 내려가면 이쪽이 손실을 피합니다.':'평균과 같아 되돌림 신호가 없습니다.');
  const registered=last.continuous!==null&&e.eligible;
+ showCases(e,i,p,price);
  set('question',registered?'다음 발표에서 오를 확률':'상승 경향 · 참고 계산');set('p',percent(p.p));
  set('text','직전 20번 중 '+p.up+'번 올랐습니다. '+(registered?'다음 ECB 발표에서 '+price(p.value)+quote[i]+'보다 높으면 상승으로 판정합니다. 등록 '+stamp(e.seen)+' · 판정 기한 '+stamp(e.deadline)+'.':'과거 빈도를 보정한 조회값입니다. 사전 등록과 성적 집계에서는 제외합니다.'));
  set('status','자료 기준 '+e.day+' · 확인 '+stamp(last.checked)+(last.continuous===null?' · 조회 시 계산':' · 15분 주기'));
@@ -80,7 +114,7 @@ function show(){
  $('active').hidden=false;
 }
 function hold(){
- last=null;$('interval').oninput=null;$('active').hidden=true;clearTimeout(timer);set('status','현재 검증할 수 있는 환율이 없어 표시를 멈췄습니다. 원자료를 다시 확인해 주세요.');
+ last=null;showCases(null);$('interval').oninput=null;$('active').hidden=true;clearTimeout(timer);set('status','현재 검증할 수 있는 환율이 없어 표시를 멈췄습니다. 원자료를 다시 확인해 주세요.');
 }
 // The async community and FX sections may move a direct link after the browser first jumps.
 // Release control as soon as the visitor starts navigating, even if a request is still outstanding.
