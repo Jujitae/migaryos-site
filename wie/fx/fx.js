@@ -46,7 +46,7 @@ function replay(v,price,unit){
  }
  set('step',t+' / 17');
  set('curve-a',move(follow-1));set('curve-b',move(counter-1));set('curve-c',move(v[j+1]/v[3]-1));
- set('reason','시작값 '+price(v[j])+unit+'은 직전 3회 평균 '+price(avg)+unit+(direction===0?'과 같아 두 전략 모두 대기했습니다.':direction===1?'보다 높아 추세 추종만 보유했습니다.':'보다 낮아 평균 회귀만 보유했습니다.')+' 다음 발표는 '+price(v[j+1])+unit+'로, 이 구간의 변동률은 '+move(v[j+1]/v[j]-1)+'입니다.');
+ set('reason','시작값 '+price(v[j])+unit+'은 직전 3회 평균 '+price(avg)+unit+(direction===0?'과 같아 두 전략 모두 대기했습니다.':direction===1?'보다 높아 추세 추종만 보유했습니다.':'보다 낮아 평균 회귀만 보유했습니다.')+' 다음 발표 값은 '+price(v[j+1])+unit+'입니다. 이 구간의 변동률은 '+move(v[j+1]/v[j]-1)+'입니다.');
 }
 function show(){
  if(!last||last.validUntil<=Date.now())return hold();
