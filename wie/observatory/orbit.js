@@ -278,6 +278,60 @@ function scoreArchive(items,parents,observed){
 // Check the approved registration order before joining observations. A
 // retracted or filtered middle question must not connect its neighbours.
 const policyRosters = new Set(["01f4eefd138f644388b4a3558a1f289bd3c1edf0330042529821b4568e6bba10","046929c478bcf5608301a93e0c9cb7cebeca7d5cd40d7cac2a871fd8c539f0f5","0c6111c81d31611217c6f054ee8433819c19a8a835fead2e51c504d964c04f08","1ceedf3156d27720cfc2bd4f2d9ea09eab511526ca6ecdf30cf4006628f55f52","5b422d59c5fb602528b9b12973cd7378e7e884367b5dabb6c8d6e39ae482570c","5b6d258cecba356daea37a0e0feb629e121f5df039beff8827b35cb778b461d9","5cc33e9989290430319671a41cdd4312db55526028e4ddcd1441cf7d29c24be2","650cbe87beba0d5d1d4a5cd17639839244dbb54f2dba8b9c4a740b21e3f1667b","67c450165299c27ae1cc0d449ebe75805f3acb6f274d939a851b6e887b45ecfa","7d485707c23104656880538445e5aef77688271e7d3816735caca45a06f0c9f2","81264aaed7de2881cf2df318598aa2976115f0dcd776c192513a2159e65002c8","8fe5ca3ce7c50382a63b9c73820be7b6c5f331e0eebb683f8feaad773a18ae32","92b0dd4784f6a3a8de28fb815c0fd9234e13ba0a717a02b938912968248ecb94","a35e478ffbe4e6d500bfd41ddd724edfee52c5ee4377200b241d3e9b92f82303","b0f1c022aa09ab40a0743dac0fe15e9423665b8f2067f6c50a8444281ca2998a","b33046ad175951e01719022f21af3edd9b881c4db2699ca16fd07efb6770ee46","c670e43b911a4bad8527ddda2e6c72a36350665abbf110cfa1c11aac3b057b9f","da2b66f8a1d469701fe6f72f18ed6f553e5bd12510728c3b96a77d4c53d325f1","dd0cc7c0756e83b72997baa70574dbebcc0dae4fc1157cc7b19ae61a01a756af","f4abc05ac998c43b4f9464deef06c69a25d184e3dda1fcda45863a7d3b8316c9","fd79798402c275c48ddf55fd00cacd96e79843abb26ae1aac4e9368591b9e6f8"]);
+  function priorChecks(review, pairs, scope) {
+    if (!pairs.length) return null;
+    const {rows} = review.frequency;
+    const byBody = new Map(), omissions = new Map();
+    let held = 0, registered = 0, lower = 0, higher = 0, shared = 0;
+    for (const [index,[id,q]] of pairs.entries()) {
+      held += q.held;
+      registered += q.registered;
+      if (q.order < 0) lower++;
+      if (q.order > 0) higher++;
+      // comparePolicyQuestions requires one distinct digest at each endpoint.
+      for (const body of [rows.get(q.id).body,rows.get(id).body]) {
+        if (!byBody.has(body)) byBody.set(body,[]);
+        byBody.get(body).push(index);
+      }
+    }
+    for (const [body,indices] of byBody) {
+      if (indices.length > 1) shared++;
+      // Ordered numeric positions avoid collisions between public identifiers.
+      const key = indices.join(',');
+      if (!omissions.has(key)) omissions.set(key,{indices,documents:[]});
+      omissions.get(key).documents.push(body);
+    }
+    const n = pairs.length;
+    const order = (a,b) => Math.sign(scoreUnits(b)-scoreUnits(a));
+    const full = order(held/n,registered/n);
+    const checks = {lower:0,equal:0,higher:0,empty:0}, flips = [];
+    for (const {indices,documents} of omissions.values()) {
+      const left = n-indices.length;
+      if (!left) {checks.empty++; continue;}
+      let droppedHeld = 0, droppedRegistered = 0;
+      for (const i of indices) {
+        droppedHeld += pairs[i][1].held;
+        droppedRegistered += pairs[i][1].registered;
+      }
+      const a = (held-droppedHeld)/left, b = (registered-droppedRegistered)/left;
+      const side = order(a,b);
+      checks[side < 0 ? 'lower' : side > 0 ? 'higher' : 'equal']++;
+      if (side * full >= 0) continue;
+      const ids = indices.map(i => pairs[i][0]);
+      const result = {ids,documents,n:left,held:a,registered:b};
+      flips.push(result);
+      const {affected} = review.priorSensitivity;
+      for (const i of indices) {
+        const [id,q] = pairs[i];
+        if (!affected.has(id)) affected.set(id,[]);
+        const role = documents.length > 1 ? 'either' : documents[0] === rows.get(q.id).body ? 'prior' : 'current';
+        affected.get(id).push({scope,role,result});
+      }
+    }
+    return {n,held:held/n,registered:registered/n,lower,higher,equal:n-lower-higher,
+      documents:byBody.size,shared,checks,flips};
+  }
+
 async function policyFollowUps(f, parents, items, review) {
  const accepted = new Map(items.map(x=>[x.id,x]));
  const groups = new Map(), follow = new Map();
@@ -309,7 +363,10 @@ async function policyFollowUps(f, parents, items, review) {
  }));
  const pairs=new Map();
  comparePolicyQuestions({topics,sections:f.sections},{details,frequency:{rows,policy:true},followUps:follow,priorPolicy:pairs});
- return {follow,pairs};
+ const compared=[...pairs].filter(([,q])=>q.afterMiss).sort(([a],[b])=>a<b?-1:a>b?1:0);
+ const context={frequency:{rows},priorSensitivity:{affected:new Map()}};
+ const sensitivity=priorChecks(context,compared,'afterMiss');
+ return {follow,pairs,sensitivity};
 }
 async function readPublic(raw){
  const f=JSON.parse(raw);
@@ -685,6 +742,45 @@ function followLabel(q){
  default:return '다음 질문과 같은 조건인지 확인할 수 없습니다';
  }
 }
+function sensitivityPanel(){
+ const {sensitivity:s,pairs}=archive.review;
+ if(!s)return '';
+ const rank=x=>Math.sign(scoreUnits(x.registered)-scoreUnits(x.held));
+ const describe=x=>rank(x)<0?'새 확률의 오차가 작았습니다.':
+   rank(x)>0?'직전 확률을 유지한 쪽의 오차가 작았습니다.':'표시한 자리까지 오차가 같았습니다.';
+ const row=(label,a,b)=>'<tr><th scope="row">'+label+'</th><td>'+a.toFixed(6)+'</td><td>'+b.toFixed(6)+'</td></tr>';
+ const count=s.checks.lower+s.checks.higher+s.checks.equal;
+ const sign=rank(s);
+ const changes=s.flips.length;
+ const title=!count?'비교할 질문이 더 필요합니다':changes?'판정 자료 하나를 빼면 결론이 바뀝니다':
+   !sign?'두 방식의 평균 오차가 같았습니다':'어느 쪽의 오차가 더 작았나요?';
+ const baseline='<tr><th scope="col">비교 대상</th><th scope="col">직전 확률</th><th scope="col">새 확률</th></tr>';
+ const refs=new Set();
+ const rows=s.flips.map((caseSet,i)=>{
+   for(const id of caseSet.ids)refs.add(pairs.get(id).id);
+   return row((changes>1?(i+1)+'번 · ':'')+caseSet.ids.length+'쌍 제외',caseSet.held,caseSet.registered);
+ }).join('');
+ const links=[...refs].map(id=>{
+   const q=archive.review.follow.get(id);
+   return '<button class="chainLink" data-impact="'+id+'"><span>제외한 질문과 판정 보기 →</span>'+
+     '<small>'+h(get(id).title)+'<br>'+id+' → '+q.id+'</small></button>';
+ }).join('');
+ const sets=changes>1?s.flips.map((group,i)=>'<p class="scoreNote">'+(i+1)+'번에서 뺀 쌍 · '+
+   group.ids.map(id=>pairs.get(id).id+' → '+id).join(', ')+'</p>').join(''):'';
+ const finding=changes?(changes===1?'원문 하나와 연결된 '+s.flips[0].ids.length+'쌍을 빼면 남은 '+s.flips[0].n+'쌍에서는 '+
+   (sign<0?'직전 확률을 유지한 쪽의':'새 확률을 쓴 쪽의')+' 평균 오차가 더 작았습니다.':'두 방식의 순위가 바뀐 경우가 '+changes+'번 있었습니다.'):
+   count?(sign?'두 방식의 순위가 뒤집힌 경우는 없었습니다.':'전체 평균이 같아 순위 역전은 따로 세지 않았습니다.'):'어느 자료를 빼도 비교할 쌍이 남지 않습니다.';
+ const note='판정 원문 '+s.documents+'개를 하나씩 빼고, 그 원문을 쓴 질문 쌍도 함께 뺐습니다. '+
+    '빠지는 쌍이 같으면 한 번만 셌습니다. '+(count?'비교 가능한 '+count+'가지 중 새 확률의 오차가 작은 경우는 '+s.checks.lower+
+    '가지, 큰 경우는 '+s.checks.higher+'가지, 동률은 '+s.checks.equal+'가지입니다.':'')+
+    (s.checks.empty?' 남은 쌍이 없어 계산하지 못한 경우는 '+s.checks.empty+'가지입니다.':'');
+ return '<section class="sensitivity"><h3>'+title+'</h3><p>빗나간 뒤의 '+s.n+'쌍에서 다음 결과에 직전 확률과 새 확률을 각각 대입했습니다. '+
+    describe(s)+'</p><table><caption>평균 제곱오차 · 작을수록 좋습니다</caption><thead>'+baseline+'</thead><tbody>'+
+    row('전체 '+s.n+'쌍',s.held,s.registered)+rows+'</tbody></table><p>'+finding+'</p>'+sets+links+
+    '<details><summary>판정 자료를 빼고 비교한 방법</summary><p class="scoreNote">'+note+
+    ' 같은 원문의 기준은 공개된 SHA-256 지문입니다. 이 비교 횟수를 독립된 시험 횟수로 볼 수 없습니다.</p></details></section>';
+}
+
 function followSummary(){
  const {follow}=archive.review;
  if(!follow.size)return '';
@@ -700,12 +796,13 @@ function followSummary(){
   '<dl class="followCounts">'+lines.filter(([k])=>count(k)).map(([k,label])=>'<div><dt>'+label+'</dt><dd>'+count(k)+'건</dd></div>').join('')+'</dl>'+
   (missing.length?'<p class="scoreNote">비교에서 제외한 경우 · '+missing.join(' · ')+'</p>':'')+
   all.filter(([,q])=>q.status==='repeat').map(([id,q])=>'<button data-repeat="'+id+'" class="chainLink"><span>두 번 빗나간 질문 보기 →</span><small>'+h(get(id).title)+'<br>'+id+' → '+q.id+'</small></button>').join('')+
+  sensitivityPanel()+
   '<p class="scoreNote">같은 주제의 바로 다음 질문이 앞선 판정 뒤에 등록된 경우만 비교했습니다. 같은 주제가 여러 번 포함될 수 있어 학습 효과를 판단하기에는 이릅니다.</p></section>';
 }
 function followDetail(x,back,repeat){
  const {follow,pairs}=archive.review;
  const q=follow.get(x.id), prev=pairs.get(x.id);
- const attrs=' data-origin="'+back+'"'+(repeat?' data-chain-start':'');
+ const attrs=' data-origin="'+back+'"'+(repeat==='impact'?' data-impact-start':repeat?' data-chain-start':'');
  let html='';
  if(prev?.afterMiss && follow.get(prev.id)?.id===x.id){
    const earlier=get(prev.id);
@@ -750,7 +847,7 @@ function showScores(back,repeat=false){
    (opposite?'<h3>예상과 달랐던 질문 '+opposite+'건</h3><p>오차가 큰 순서입니다. 질문을 열면 등록할 때의 근거와 실제 판정에 쓴 자료를 볼 수 있습니다.</p>'+
    '<div class="scoreList">'+misses.map(x=>'<button class="missRow" data-miss="'+x.id+'"><strong>'+h(x.statement)+'</strong><small>조건 충족 확률 '+pct(x)+'% · '+result(x)+'</small><span class="meta">'+x.id+' · 제곱오차 '+scored.get(x.id).error.toFixed(6)+'</span>'+(archive.review.follow.has(x.id)?'<span class="missFollow">'+h(followLabel(archive.review.follow.get(x.id)))+'</span>':'')+'</button>').join('')+'</div>':'');
  openDialog(detail);
- const target=back && $('#content [data-'+(repeat?'repeat':'miss')+'="'+back+'"]');
+ const target=back && $('#content [data-'+(repeat==='impact'?'impact':repeat?'repeat':'miss')+'="'+back+'"]');
  if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center'});}
  else $('#title').focus({preventScroll:true});
 }
@@ -765,7 +862,7 @@ function openRecord(id,fromScore=false,origin=id,repeat=false){
  const x=get(id); if(!x)return;
  $('#identifier').textContent=x.id+'  /  '+(x.category==='business'?'기업 공시':'정책 문서');
  const c=$('#content');
- c.innerHTML=(fromScore?'<button data-resume="'+origin+'"'+(repeat?' data-chain-start':'')+' class="scoreBack">← 예측 성적으로 돌아가기</button>':'')+'<h2 id="title" tabindex="-1">'+h(x.title.split(' · ')[0])+'</h2><p>'+h(x.statement)+'</p>'+
+ c.innerHTML=(fromScore?'<button data-resume="'+origin+'"'+(repeat==='impact'?' data-impact-start':repeat?' data-chain-start':'')+' class="scoreBack">← 예측 성적으로 돌아가기</button>':'')+'<h2 id="title" tabindex="-1">'+h(x.title.split(' · ')[0])+'</h2><p>'+h(x.statement)+'</p>'+
  '<div class="audit"><div><span>등록 확률</span><strong>'+pct(x)+'%</strong></div><div><span>공개 판정</span><strong>'+result(x)+'</strong></div></div>'+
  scoreNote(x)+
  '<span class="meta">등록 &nbsp;'+fmt(x.issued_at)+'<br>기한 &nbsp;'+fmt(x.expires_at)+'</span>'+
@@ -883,12 +980,13 @@ listen(document,'click',e=>{
  if(d.open)openRecord(d.open);
  if(d.score!==undefined)showScores();
  if(d.miss && archive.review.scored.get(d.miss)?.side==='opposite')openRecord(d.miss,true);
- if(d.resume && archive.review.scored.get(d.resume)?.side==='opposite')showScores(d.resume,d.chainStart!==undefined);
+ if(d.resume && archive.review.scored.get(d.resume)?.side==='opposite')showScores(d.resume,d.impactStart!==undefined?'impact':d.chainStart!==undefined);
+ if(d.impact && archive.review.sensitivity?.flips.some(set=>set.ids.some(id=>archive.review.pairs.get(id)?.id===d.impact)))openRecord(d.impact,true,d.impact,'impact');
  if(d.repeat && archive.review.follow.get(d.repeat)?.status==='repeat')openRecord(d.repeat,true,d.repeat,true);
  const linked=d.follow||d.prior;
  if(linked && get(linked) && (d.follow?archive.review.pairs.get(linked)?.afterMiss:archive.review.follow.get(linked)?.id)){
    const fromScore=archive.review.scored.get(d.origin)?.side==='opposite';
-   openRecord(linked,fromScore,d.origin,d.chainStart!==undefined);
+   openRecord(linked,fromScore,d.origin,d.impactStart!==undefined?'impact':d.chainStart!==undefined);
    if(!fromScore)$('#title').focus({preventScroll:true});
  }
  if(d.like)like(t);

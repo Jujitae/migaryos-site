@@ -268,3 +268,12 @@ body.entered .hero :is(span,i,.intro,.launch,.edition){animation:none}
 #content .chainLink small,#content .missFollow{display:block;font-weight:450;margin:5px 0 0;font-size:14px}
 #content .chainLink:hover{text-decoration:underline;text-underline-offset:4px}
 #content .chainLink:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+#content .sensitivity{border-top:1px solid var(--line);margin-top:22px}
+#content .sensitivity h3{margin-top:20px}
+.sensitivity table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.sensitivity caption{font-size:13px;text-align:left;color:var(--soft);padding:16px 0 6px}
+.sensitivity :is(td,th){padding:9px 2px;text-align:right;border-bottom:1px solid var(--line);font-weight:500}
+.sensitivity th:first-child{text-align:left}
+.sensitivity summary{cursor:pointer;font-size:14px;font-weight:600;padding:14px 0}
+@media(max-width:360px){.sensitivity table{font-size:12px}}
