@@ -35,12 +35,27 @@ function valid(d){
  }
  return d;
 }
+function replay(v,price,unit){
+ const t=Number($('interval').value),j=t+2;
+ let follow=1,counter=1,direction=0,avg=0;
+ for(let k=3;k<=j;k++){
+  avg=(v[k-3]+v[k-2]+v[k-1])/3;
+  direction=Math.abs(v[k]-avg)<1e-9?0:Math.sign(v[k]-avg);
+  if(direction===1)follow*=v[k+1]/v[k];
+  if(direction===-1)counter*=v[k+1]/v[k];
+ }
+ set('step',t+' / 17');
+ set('curve-a',move(follow-1));set('curve-b',move(counter-1));set('curve-c',move(v[j+1]/v[3]-1));
+ set('reason','시작값 '+price(v[j])+unit+'은 직전 3회 평균 '+price(avg)+unit+(direction===0?'과 같아 두 전략 모두 대기했습니다.':direction===1?'보다 높아 추세 추종만 보유했습니다.':'보다 낮아 평균 회귀만 보유했습니다.')+' 다음 발표는 '+price(v[j+1])+unit+'로, 이 구간의 변동률은 '+move(v[j+1]/v[j]-1)+'입니다.');
+}
 function show(){
  if(!last||last.validUntil<=Date.now())return hold();
  const e=last.entries[0],i=index,p=e.pairs[i],v=p.series,currency=base[i];
  const price=y=>y.toLocaleString('ko-KR',{minimumFractionDigits:i===1?4:2,maximumFractionDigits:i===1?4:2});
  [...$('tabs').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
  set('pair',(i===3?'100':'1')+currency+'당 '+quote[i]);set('price',price(p.value));set('change',move(p.value/v[19]-1));set('date',e.day+' 기준');
+ $('interval').oninput=()=>{if(last&&Date.now()<last.validUntil)replay(v,price,quote[i]);else hold()};
+ replay(v,price,quote[i]);
  const hi=Math.max(...v),lo=Math.min(...v),r=hi-lo||1;
  const points=v.map((y,j)=>(j*49+10)+','+(hi===lo?76:(8+132*(hi-y)/r)).toFixed(2));
  const line=x=>'<polyline fill="none" stroke="'+x+'" stroke-width="2.5" vector-effect="non-scaling-stroke" points="'+points.join(' ')+'"/>';
@@ -65,8 +80,32 @@ function show(){
  $('active').hidden=false;
 }
 function hold(){
- last=null;$('active').hidden=true;clearTimeout(timer);set('status','현재 검증할 수 있는 환율이 없어 표시를 멈췄습니다. 원자료를 다시 확인해 주세요.');
+ last=null;$('interval').oninput=null;$('active').hidden=true;clearTimeout(timer);set('status','현재 검증할 수 있는 환율이 없어 표시를 멈췄습니다. 원자료를 다시 확인해 주세요.');
 }
+// The async community and FX sections may move a direct link after the browser first jumps.
+// Release control as soon as the visitor starts navigating, even if a request is still outstanding.
+function watchAnchor(){
+ const feed=document.getElementById('public-community');
+ if(!feed||typeof ResizeObserver==='undefined')return;
+ let stop=()=>{};
+ const aim=()=>{
+  stop();
+  if(!['#fx','#lab'].includes(location.hash))return;
+  const dest=document.getElementById(location.hash.slice(1));
+  if(!dest)return;
+  let done=false;
+  const settle=()=>{if(!done)dest.scrollIntoView({block:'start',behavior:'instant'})};
+  const ro=new ResizeObserver(settle),timer=setTimeout(()=>stop(),14300);
+  const cancel=['pointerdown','keydown','wheel','touchstart','pagehide'];
+  stop=()=>{if(done)return;done=true;ro.disconnect();clearTimeout(timer);for(const k of cancel)removeEventListener(k,stop,true)};
+  for(const k of cancel)addEventListener(k,stop,{capture:true,passive:true});
+  ro.observe(feed,{box:'border-box'});if(dest.id==='lab')ro.observe(document.getElementById('fx'),{box:'border-box'});
+  if(document.fonts)document.fonts.ready.then(settle);
+  settle();
+ };
+ addEventListener('hashchange',aim);aim();
+}
+watchAnchor();
 keys.forEach((key,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labels[i];b.onclick=()=>{index=i;show()};$('tabs').append(b)});
 async function load(){
  if(document.hidden||ctrl)return;clearTimeout(next);const id=++seq;ctrl=new AbortController();const a=ctrl;
