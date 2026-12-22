@@ -22252,11 +22252,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-22T14:37:18.558061Z",
+  "generated_at": "2026-12-22T14:47:18.671876Z",
   "integrity": {
     "ledger_sha256": "c4e7f909bb9da3712979702af1729f31adf9b0d438fe7c059fd892dbf2a64111",
     "reasons": [],
-    "snapshot_sha256": "c448d14da9cd3a4a6c2b9a9a36741d39d91e573e657ec46253fcb14ec79ce940",
+    "snapshot_sha256": "fbccb0e506df22aa9cf85140f24404d3edc6223c7137bd765bef801bf2d2f0ec",
     "status": "VERIFIED"
   },
   "learning": {
@@ -22360,13 +22360,13 @@
   "observed_at": "2026-12-22T14:19:32.667006Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-22T14:30:48.150219Z",
-      "checkpoint_status": "RECENT_CHECKPOINT",
+      "checked_at": "2026-12-22T14:45:47.756445Z",
+      "checkpoint_status": "STALE_CHECKPOINT",
       "data_observed_at": "2026-12-22T14:30:00Z",
-      "source_error": false,
+      "source_error": true,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-22T14:30:48.752844Z",
+    "finished_at": "2026-12-22T14:45:47.794458Z",
     "jobs": {
       "anchor": {
         "exit_code": 3,
@@ -22383,11 +22383,11 @@
         "status": "SOURCE_GAPS"
       },
       "collector": {
-        "exit_code": 0,
-        "finished_at": "2026-12-22T14:30:48.177746Z",
-        "next_due_at": "2026-12-22T14:45:00Z",
-        "started_at": "2026-12-22T14:30:47.314782Z",
-        "status": "SUCCESS"
+        "exit_code": 7,
+        "finished_at": "2026-12-22T14:45:47.792458Z",
+        "next_due_at": "2026-12-22T15:00:00Z",
+        "started_at": "2026-12-22T14:45:47.034351Z",
+        "status": "SOURCE_GAPS"
       },
       "gate": {
         "exit_code": 1,
@@ -22399,9 +22399,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-22T14:30:47.308780Z",
+    "started_at": "2026-12-22T14:45:47.028348Z",
     "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-22T14:30:48.752844Z"
+    "updated_at": "2026-12-22T14:45:47.794458Z"
   },
   "predictions": [
     {
