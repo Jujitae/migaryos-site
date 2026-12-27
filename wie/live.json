@@ -21240,7 +21240,7 @@
   "counts": {
     "closed_loops": 105,
     "diaries": 111,
-    "mentions": 1510432,
+    "mentions": 1510433,
     "predictions": 220,
     "resolved": 157,
     "sealed": 218
@@ -23027,11 +23027,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-27T07:57:22.756067Z",
+  "generated_at": "2026-12-27T08:07:19.952576Z",
   "integrity": {
     "ledger_sha256": "6812bbce746ff3d488ea605aef7b4283ef2d3c6876a63bda5c7b1566346196d6",
     "reasons": [],
-    "snapshot_sha256": "79ba81b80ca2d62646cca5cbb6d381c92d819233c743a9964de3df13cd75f96a",
+    "snapshot_sha256": "9f145398bbcfaf9f9c2b6792386fd9befeaf082340457c6a016ccf01c60b2de4",
     "status": "VERIFIED"
   },
   "learning": {
@@ -23135,48 +23135,48 @@
   "observed_at": "2026-12-27T07:23:43.279543Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2026-12-27T07:45:48.804478Z",
+      "checked_at": "2026-12-27T08:00:52.659420Z",
       "checkpoint_status": "RECENT_CHECKPOINT",
-      "data_observed_at": "2026-12-27T07:45:00Z",
+      "data_observed_at": "2026-12-27T08:00:00Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2026-12-27T07:45:48.929542Z",
+    "finished_at": null,
     "jobs": {
       "anchor": {
         "exit_code": 0,
-        "finished_at": "2026-12-27T05:00:58.721009Z",
-        "next_due_at": "2026-12-27T08:00:00Z",
-        "started_at": "2026-12-27T05:00:49.074647Z",
+        "finished_at": "2026-12-27T08:01:00.736542Z",
+        "next_due_at": "2026-12-27T11:00:00Z",
+        "started_at": "2026-12-27T08:00:52.775550Z",
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": 0,
-        "finished_at": "2026-12-27T07:23:43.665435Z",
-        "next_due_at": "2026-12-27T08:00:00Z",
-        "started_at": "2026-12-27T07:00:49.034970Z",
-        "status": "SOURCE_GAPS"
+        "exit_code": null,
+        "finished_at": null,
+        "next_due_at": null,
+        "started_at": "2026-12-27T08:01:01.649076Z",
+        "status": "RUNNING"
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2026-12-27T07:45:48.926542Z",
-        "next_due_at": "2026-12-27T08:00:00Z",
-        "started_at": "2026-12-27T07:45:47.737394Z",
+        "finished_at": "2026-12-27T08:00:52.772550Z",
+        "next_due_at": "2026-12-27T08:15:00Z",
+        "started_at": "2026-12-27T08:00:51.327165Z",
         "status": "SUCCESS"
       },
       "gate": {
         "exit_code": 1,
-        "finished_at": "2026-12-27T07:30:49.557175Z",
-        "next_due_at": "2026-12-27T07:45:49.557175Z",
-        "started_at": "2026-12-27T07:30:48.963010Z",
+        "finished_at": "2026-12-27T08:01:01.646076Z",
+        "next_due_at": "2026-12-27T08:16:01.646076Z",
+        "started_at": "2026-12-27T08:01:00.738547Z",
         "status": "FAILED"
       }
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2026-12-27T07:45:47.731393Z",
-    "status": "SOURCE_GAPS",
-    "updated_at": "2026-12-27T07:45:48.929542Z"
+    "started_at": "2026-12-27T08:00:51.321164Z",
+    "status": "RUNNING",
+    "updated_at": "2026-12-27T08:01:01.755648Z"
   },
   "predictions": [
     {
@@ -26783,8 +26783,8 @@
   "schema": "wie.public-live/1",
   "sections": {
     "analytics": {
-      "observed_at": "2026-12-27T07:59:07Z",
-      "sha256": "8e3277275f05e3bb3dffa58e106126823af185c7110c0eaf57c60550531c60c4"
+      "observed_at": "2026-12-27T08:05:13Z",
+      "sha256": "e4dc13f9fa298fc47e9eb5326fb700cc452047c1c6fad6a2d13e65d742913b78"
     },
     "canonical_chart": "VERIFIED",
     "chart": "VERIFIED",
