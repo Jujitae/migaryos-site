@@ -21691,7 +21691,7 @@
   "counts": {
     "closed_loops": 106,
     "diaries": 114,
-    "mentions": 1549357,
+    "mentions": 1549445,
     "predictions": 220,
     "resolved": 158,
     "sealed": 218
@@ -23526,11 +23526,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2026-12-30T03:27:18.896684Z",
+  "generated_at": "2026-12-30T03:37:21.255542Z",
   "integrity": {
     "ledger_sha256": "c9a45da90f175c9aacb649afc937f8f9caea539b0f74f94171c8a4b71080bcd1",
     "reasons": [],
-    "snapshot_sha256": "be84582b426eb9b765c29b76e3d9d3aa6e0048490c919d123f4ea1e11b7068d1",
+    "snapshot_sha256": "1029f5b7257db653350b3c90f86b2a8e22056ffc13e7f13c551feeedd143f624",
     "status": "VERIFIED"
   },
   "learning": {
@@ -23640,7 +23640,7 @@
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": null,
+    "finished_at": "2026-12-30T03:30:49.766460Z",
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -23650,11 +23650,11 @@
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": null,
-        "finished_at": null,
-        "next_due_at": null,
+        "exit_code": 0,
+        "finished_at": "2026-12-30T03:30:49.761950Z",
+        "next_due_at": "2026-12-30T03:45:49.761950Z",
         "started_at": "2026-12-30T03:00:49.361991Z",
-        "status": "RUNNING"
+        "status": "TIMED_OUT"
       },
       "collector": {
         "exit_code": 0,
@@ -23674,8 +23674,8 @@
     "schema": "wie.public-operation/1",
     "stale": false,
     "started_at": "2026-12-30T03:00:47.549452Z",
-    "status": "RUNNING",
-    "updated_at": "2026-12-30T03:00:49.454550Z"
+    "status": "SOURCE_GAPS",
+    "updated_at": "2026-12-30T03:30:49.766460Z"
   },
   "predictions": [
     {
@@ -27281,8 +27281,8 @@
   "schema": "wie.public-live/1",
   "sections": {
     "analytics": {
-      "observed_at": "2026-12-30T03:23:26Z",
-      "sha256": "58d290896fc7c8cbd9ea01c5ba0e1edd0821234de1bbe37919906b832f34f745"
+      "observed_at": "2026-12-30T03:38:33Z",
+      "sha256": "a744dd60a9a8201aeb064732b43ac969e7f9d74183b843c5767ff6e58d02b81b"
     },
     "canonical_chart": "VERIFIED",
     "chart": "VERIFIED",
