@@ -24002,11 +24002,11 @@
     "stale_after_seconds": 7200,
     "state": "FRESH"
   },
-  "generated_at": "2027-01-01T12:57:18.648593Z",
+  "generated_at": "2027-01-01T13:07:18.676833Z",
   "integrity": {
     "ledger_sha256": "b32ede6af57f46f47e8986ee3af74b09f757b7304e75b2b7fbd073fabd03c987",
     "reasons": [],
-    "snapshot_sha256": "29f51ad3f913ea0b981eead69e88c50d62b282186be2b2c2b03464e66f8d982d",
+    "snapshot_sha256": "b903e736f15aa3df20ba8d0fa6f9965f2dc1cdb1a634de8c4994e859b675027c",
     "status": "VERIFIED"
   },
   "learning": {
@@ -24110,13 +24110,13 @@
   "observed_at": "2027-01-01T12:45:09.269701Z",
   "operation": {
     "collector_source": {
-      "checked_at": "2027-01-01T12:45:48.443262Z",
+      "checked_at": "2027-01-01T13:00:48.856161Z",
       "checkpoint_status": "RECENT_CHECKPOINT",
-      "data_observed_at": "2027-01-01T12:45:00Z",
+      "data_observed_at": "2027-01-01T13:00:00Z",
       "source_error": false,
       "source_id": "gdelt:mentions"
     },
-    "finished_at": "2027-01-01T12:45:49.170614Z",
+    "finished_at": null,
     "jobs": {
       "anchor": {
         "exit_code": 0,
@@ -24126,17 +24126,17 @@
         "status": "SUCCESS"
       },
       "autonomy": {
-        "exit_code": 0,
-        "finished_at": "2027-01-01T12:45:09.671395Z",
-        "next_due_at": "2027-01-01T13:00:00Z",
-        "started_at": "2027-01-01T12:15:53.448769Z",
-        "status": "SOURCE_GAPS"
+        "exit_code": null,
+        "finished_at": null,
+        "next_due_at": null,
+        "started_at": "2027-01-01T13:00:48.984794Z",
+        "status": "RUNNING"
       },
       "collector": {
         "exit_code": 0,
-        "finished_at": "2027-01-01T12:45:48.476279Z",
-        "next_due_at": "2027-01-01T13:00:00Z",
-        "started_at": "2027-01-01T12:45:47.695690Z",
+        "finished_at": "2027-01-01T13:00:48.981283Z",
+        "next_due_at": "2027-01-01T13:15:00Z",
+        "started_at": "2027-01-01T13:00:47.960112Z",
         "status": "SUCCESS"
       },
       "gate": {
@@ -24149,9 +24149,9 @@
     },
     "schema": "wie.public-operation/1",
     "stale": false,
-    "started_at": "2027-01-01T12:45:47.684185Z",
-    "status": "SOURCE_GAPS",
-    "updated_at": "2027-01-01T12:45:49.170614Z"
+    "started_at": "2027-01-01T13:00:47.956109Z",
+    "status": "RUNNING",
+    "updated_at": "2027-01-01T13:00:49.099995Z"
   },
   "predictions": [
     {
